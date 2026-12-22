@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 /** Change this whenever the text below changes. */
-const UPDATED = "2026-11-18";
+const UPDATED = "2026-12-22";
 
 /**
  * The services that receive personal data, as found in the backend and
@@ -170,8 +170,14 @@ const sections: LegalSection[] = [
     content: (
       <ul>
         <li>
-          <strong>Messages, transcripts, usage records and your account</strong>: for as long as you use Zox, until you
-          ask us to delete them.
+          <strong>Messages and transcripts</strong>: 180 days, then deleted automatically. Zox only uses recent messages
+          to follow the conversation.
+        </li>
+        <li>
+          <strong>Usage records</strong> (what each request cost, not what it said): 1 year.
+        </li>
+        <li>
+          <strong>Your account and credits</strong>: for as long as you use Zox, until you delete them.
         </li>
         <li>
           <strong>Voice notes, PDFs and images</strong>: at most 6 hours, while Zox works on them.
@@ -183,7 +189,9 @@ const sections: LegalSection[] = [
           <strong>Linking codes</strong>: 10 minutes.
         </li>
         <li>
-          <strong>Payment records</strong>: 6 years after the payment, because accounting and tax law requires it.
+          <strong>Payment records</strong>: 6 years after the payment, because accounting and tax law requires it. The
+          full notice the payment provider sends us, which includes your email address, is cut down to the payment
+          details after 90 days.
         </li>
       </ul>
     ),
@@ -205,6 +213,12 @@ const sections: LegalSection[] = [
           To ask, contact us as described in <a href="#contact">Contact</a>. Tell us the WhatsApp number your request is
           about. We may ask you to prove the number is yours, for example with a message from it. We answer within 30
           days.
+        </p>
+        <p>
+          <strong>Delete your data yourself:</strong> send Zox &ldquo;delete my data&rdquo; on WhatsApp, then reply
+          DELETE within 10 minutes. This deletes your chats, usage history, credits (bought ones too) and any SAMKIEL ID
+          link straight away, and cannot be undone. Payment records stay, without your contact details, for the time
+          the law requires.
         </p>
         <p>
           You can also unlink your WhatsApp number at any time by replying UNLINK to Zox. If you are unhappy with how we
