@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AccountNotice } from "./AccountNotice";
 import { MobileBar } from "./MobileBar";
+import { PageEnter } from "./PageEnter";
 import { SidebarNav } from "./SidebarNav";
 
 /**
@@ -27,7 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main id="content" tabIndex={-1} className="flex-1 outline-none">
           <div className="w-full max-w-280 px-5 pt-8 pb-16 md:px-8 md:pt-12 lg:px-12 lg:pt-14">
             <AccountNotice />
-            {children}
+            <PageEnter>{children}</PageEnter>
           </div>
         </main>
       </div>

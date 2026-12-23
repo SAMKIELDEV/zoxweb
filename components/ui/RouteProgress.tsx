@@ -2,9 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { duration, ease } from "@/lib/motion";
+import { cssEase, duration } from "@/lib/motion";
 
-const EASE = `cubic-bezier(${ease.join(",")})`;
 /** Gives up waiting for a navigation that never arrives (a click a page cancelled, say). */
 const GIVE_UP_MS = 10_000;
 
@@ -62,7 +61,7 @@ export function RouteProgress() {
             { transform: "scaleX(1)", opacity: 1, offset: 0.55 },
             { transform: "scaleX(1)", opacity: 0 },
           ],
-      { duration: reduced() ? 80 : duration.slow * 1000, easing: EASE, fill: "forwards" },
+      { duration: reduced() ? 80 : duration.slow * 1000, easing: cssEase, fill: "forwards" },
     );
   };
 
@@ -80,7 +79,7 @@ export function RouteProgress() {
             { transform: "scaleX(0.35)", opacity: 1, offset: 0.08 },
             { transform: "scaleX(0.9)", opacity: 1 },
           ],
-      { duration: 8000, easing: EASE, fill: "forwards" },
+      { duration: 8000, easing: cssEase, fill: "forwards" },
     );
     window.clearTimeout(giveUp.current);
     giveUp.current = window.setTimeout(finish, GIVE_UP_MS);

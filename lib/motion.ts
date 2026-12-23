@@ -11,12 +11,25 @@ export const duration = {
   slow: 0.42,
 } as const;
 
-/** Page enter: fade plus an 8px rise. */
-export const pageEnter = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: duration.base, ease },
-} as const;
+/** The same easing for the browser's own element.animate(). */
+export const cssEase = `cubic-bezier(${ease.join(",")})`;
+
+/** True when this person asks for less motion. For moves started from script; CSS asks the same question itself. */
+export function motionReduced(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Rise: something arrives. It fades in and comes up 8px, `delay` milliseconds from now. */
+export function rise(element: Element, delay = 0): void {
+  if (motionReduced()) return;
+  element.animate(
+    [
+      { opacity: 0, transform: "translateY(8px)" },
+      { opacity: 1, transform: "none" },
+    ],
+    { duration: duration.base * 1000, easing: cssEase, delay, fill: "backwards" },
+  );
+}
 
 /** List stagger, 50ms between rows. */
 export const listStagger = 0.05;

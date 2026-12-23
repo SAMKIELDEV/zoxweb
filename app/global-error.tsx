@@ -6,7 +6,7 @@ import "./globals.css";
  * Last-resort screen when the root layout itself fails. It replaces the
  * whole document, so it cannot rely on the layout's fonts or theme script.
  */
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
     <html lang="en">
       <body>
@@ -15,7 +15,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           <p className="mt-3 max-w-[52ch] text-base text-ink-2">Something broke on our side. Trying again usually fixes it.</p>
           <button
             type="button"
-            onClick={reset}
+            onClick={() => retry()}
             className="mt-8 inline-flex h-11 items-center rounded-md bg-accent-strong px-5 text-sm font-medium text-on-accent hover:bg-accent-deep"
           >
             Try again
