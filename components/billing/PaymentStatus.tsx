@@ -124,8 +124,8 @@ export function PaymentStatus({ id, cancelled = false }: PaymentStatusProps) {
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         {phase === "waiting" || phase === "error" ? (
           <>
-            <Button variant="primary" onClick={checkAgain} busy={isChecking}>
-              {isChecking ? "Checking" : phase === "error" ? "Try again" : "Check again"}
+            <Button variant="primary" onClick={checkAgain} busy={isChecking} busyLabel="Checking">
+              {phase === "error" ? "Try again" : "Check again"}
             </Button>
             <ButtonLink href={BILLING} variant="secondary">
               Back to Billing

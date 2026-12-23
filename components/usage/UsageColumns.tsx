@@ -1,19 +1,19 @@
 "use client";
 
+import { ViewTransition } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useScrub } from "@/hooks/useScrub";
 import { cn } from "@/lib/cn";
 import { creditCount, formatCount, requestCount } from "@/lib/format";
 import { FREE_DAILY_CREDITS } from "@/lib/pricing";
 import { formatDay, formatDayShort } from "@/lib/usage";
-import { USAGE_KINDS, axisTop, isWeekly, showsFreeLine, tallestColumn, type UsageColumn } from "@/lib/usageCharts";
-import { KindDot, kindFill, markPaint, plotFocus } from "./kinds";
+import { USAGE_KINDS, columnsScale, isWeekly, type UsageColumn } from "@/lib/usageCharts";
+import { ColumnStack, useColumnsTravel } from "./ColumnStack";
+import { KindDot, plotFocus } from "./kinds";
 
 const HEADING_ID = "usage-chart-heading";
 /** The plot's height, without the dates under it. The skeleton uses it too. */
 const plotHeight = "h-44 md:h-60";
-/** When the free line is drawn, the axis goes a little past it, so the line never sits on the top edge. */
-const FREE_LINE_ROOM = 1.25;
 /**
  * How much of the plot the tallest column's number takes, with the space
  * under it: 22px of the 176px it is on phones. On a day of 13 or 14 credits
@@ -21,8 +21,6 @@ const FREE_LINE_ROOM = 1.25;
  * background behind the number would show as a box on the page's grain.)
  */
 const NUMBER_SHARE = 22 / 176;
-/** Columns grow from the baseline one after another. This many milliseconds apart, a month is up in under half a second. */
-const RISE_STEP_MS = 12;
 
 /** "Wed, Dec 16", or "Dec 10 to Dec 16" for a week. */
 const columnName = (column: UsageColumn, weekly: boolean): string =>
@@ -52,9 +50,8 @@ const columnParts = (column: UsageColumn): string[] =>
 export function UsageColumns({ columns, days, shown, drawing }: { columns: UsageColumn[]; days: number; shown: string; drawing: boolean }) {
   const weekly = isWeekly(days);
   const { index, scrub } = useScrub(columns.length);
-  const freeLine = showsFreeLine(columns, days, FREE_DAILY_CREDITS);
-  const tallest = tallestColumn(columns);
-  const top = axisTop(Math.max(columns[tallest]?.credits ?? 0, freeLine ? FREE_DAILY_CREDITS * FREE_LINE_ROOM : 0));
+  const travel = useColumnsTravel(days);
+  const { tallest, freeLine, top } = columnsScale(columns, days, FREE_DAILY_CREDITS);
   const present = USAGE_KINDS.filter(({ kind }) => columns.some((column) => column.kinds[kind] > 0));
   const title = weekly ? "Credits per week" : "Credits per day";
   const picked = index === null ? null : columns[index];
@@ -113,41 +110,26 @@ export function UsageColumns({ columns, days, shown, drawing }: { columns: Usage
               <span className="absolute right-full mr-2 -translate-y-1/2 text-xs tabular-nums text-ink-2">{formatCount(value)}</span>
             </div>
           ))}
-          <div
-            {...scrub}
-            aria-label={title}
-            aria-valuetext={spoken ? `${columnName(spoken, weekly)}: ${[columnCost(spoken), ...columnParts(spoken)].join(", ")}` : undefined}
-            className={cn("absolute inset-0 flex touch-pan-y items-end rounded-sm", plotFocus)}
-          >
-            {columns.map((column, position) => (
-              <div
-                key={column.from}
-                className={cn(
-                  "relative flex h-full flex-1 items-end justify-center transition-opacity duration-(--dur-fast) ease-zox",
-                  index !== null && index !== position && "opacity-30",
-                )}
-              >
-                {column.credits > 0 ? (
-                  // The whole stack is as tall as the day's credits, the 2px gaps included. Its parts share that height by their credits.
-                  <div
-                    className={cn(
-                      "flex w-3/5 max-w-6 origin-bottom flex-col-reverse gap-0.5 overflow-hidden rounded-t-xs",
-                      drawing && "motion-safe:animate-[zox-rise_var(--dur-slow)_var(--ease-zox)_both]",
-                    )}
-                    style={{ height: `${(column.credits / top) * 100}%`, animationDelay: `${position * RISE_STEP_MS}ms` }}
-                  >
-                    {USAGE_KINDS.map(({ kind }) =>
-                      column.kinds[kind] > 0 ? (
-                        <div key={kind} className={cn("min-h-px basis-0", markPaint, kindFill[kind])} style={{ flexGrow: column.kinds[kind] }} />
-                      ) : null,
-                    )}
-                  </div>
-                ) : column.requests > 0 ? (
-                  <div className={cn("h-0.5 w-3/5 max-w-6 bg-track", markPaint)} />
-                ) : null}
-              </div>
-            ))}
-          </div>
+          <ViewTransition name={travel.name} default="none" share="columns-travel">
+            <div
+              {...scrub}
+              aria-label={title}
+              aria-valuetext={spoken ? `${columnName(spoken, weekly)}: ${[columnCost(spoken), ...columnParts(spoken)].join(", ")}` : undefined}
+              className={cn("absolute inset-0 flex touch-pan-y items-end rounded-sm", plotFocus)}
+            >
+              {columns.map((column, position) => (
+                <div
+                  key={column.from}
+                  className={cn(
+                    "relative flex h-full flex-1 items-end justify-center transition-opacity duration-(--dur-fast) ease-zox",
+                    index !== null && index !== position && "opacity-30",
+                  )}
+                >
+                  <ColumnStack column={column} top={top} position={position} drawing={drawing && !travel.arrived} />
+                </div>
+              ))}
+            </div>
+          </ViewTransition>
           {freeLine ? (
             <div
               aria-hidden="true"

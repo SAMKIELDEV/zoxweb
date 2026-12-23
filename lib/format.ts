@@ -149,6 +149,29 @@ export function formatWhenInline(value: string | Date, now: Date = new Date()): 
   return `on ${day} at ${time}`;
 }
 
+/** The day alone: "Today", "Yesterday", "Dec 21", or "Dec 21, 2025" in another year. */
+export function formatDayName(value: string | Date, now: Date = new Date()): string {
+  const date = toDate(value);
+  if (!date) return "";
+  const days = dayOffset(date, now);
+  if (days === 0) return "Today";
+  if (days === -1) return "Yesterday";
+  return date.getFullYear() === now.getFullYear() ? monthDay.format(date) : monthDayYear.format(date);
+}
+
+/** Whether it happened on the reader's own calendar day. */
+export function isToday(value: string | Date, now: Date = new Date()): boolean {
+  const date = toDate(value);
+  return date !== null && dayOffset(date, now) === 0;
+}
+
+/** The time alone, for a row that stands under its day: "3:40 PM", or "Just now" in its first minute. */
+export function formatClock(value: string | Date, now: Date = new Date()): string {
+  const date = toDate(value);
+  if (!date) return "";
+  return now.getTime() - date.getTime() < 60_000 ? "Just now" : timeOnly.format(date);
+}
+
 // ---------------------------------------------------------------------------
 // Labels
 // ---------------------------------------------------------------------------
@@ -211,7 +234,13 @@ export function initials(name: string | undefined, email: string): string {
   return (email[0] ?? "").toUpperCase();
 }
 
-/** WhatsApp numbers are stored as bare digits. Show them with a leading plus. */
+/**
+ * WhatsApp numbers are stored as bare digits. Show them with a leading
+ * plus, and a Nigerian one in the groups people say it in:
+ * "+234 803 123 4567".
+ */
 export function formatPhone(value: string): string {
-  return /^\d{6,15}$/.test(value) ? `+${value}` : value;
+  if (!/^\d{6,15}$/.test(value)) return value;
+  const nigerian = /^(234)(\d{3})(\d{3})(\d{4})$/.exec(value);
+  return `+${nigerian ? nigerian.slice(1).join(" ") : value}`;
 }

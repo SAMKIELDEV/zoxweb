@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import { HomeContent } from "@/components/home/HomeContent";
-import { PageHeader } from "@/components/shell/PageHeader";
 
 export const metadata: Metadata = { title: "Home" };
 
+/** Home: the wallet, how today went, and the last two weeks. The title is in HomeContent, because the line under it says which number is connected. */
 export default function HomePage() {
-  return (
-    <>
-      <PageHeader title="Home" subtitle="Pick up where you left off with Zox." />
-      <HomeContent />
-    </>
-  );
+  return <HomeContent />;
 }

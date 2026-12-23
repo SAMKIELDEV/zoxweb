@@ -31,6 +31,15 @@ export function rise(element: Element, delay = 0): void {
   );
 }
 
+/** Slide: the same thing in a new place. It starts `from` pixels below where it is now (above, when negative) and glides home. */
+export function slide(element: Element, from: number): void {
+  if (from === 0 || motionReduced()) return;
+  element.animate([{ transform: `translateY(${from}px)` }, { transform: "none" }], {
+    duration: duration.base * 1000,
+    easing: cssEase,
+  });
+}
+
 /** List stagger, 50ms between rows. */
 export const listStagger = 0.05;
 

@@ -137,7 +137,7 @@ function NoPurchases({ account, accountError, retrying, onRetry, focusAfter }: N
               : "Couldn't load your purchases. Try again, or say which purchase in your message."
           }
           onRetry={onRetry}
-          retryLabel={retrying ? "Trying again" : "Try again"}
+          retrying={retrying}
           className="mt-3 border-y border-line"
           focusAfter={focusAfter}
         />
@@ -487,8 +487,8 @@ export function SupportForm({
             {FAILURE_COPY[failure]}
           </p>
         ) : null}
-        <Button ref={sendButton} type="submit" variant="primary" busy={busy} className="w-full sm:w-auto">
-          {busy ? "Sending" : "Send request"}
+        <Button ref={sendButton} type="submit" variant="primary" busy={busy} busyLabel="Sending" className="w-full sm:w-auto">
+          Send request
         </Button>
         <p className={cn(note, "mt-3")}>
           {email ? (

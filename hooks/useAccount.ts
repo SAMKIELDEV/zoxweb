@@ -4,6 +4,7 @@ import useSWR from "swr";
 import { ACCOUNT_KEY, getAccount } from "@/lib/api/account";
 import { isApiError, type ApiError } from "@/lib/api/client";
 import type { Snapshot } from "@/lib/api/types";
+import { keepTrying } from "./keepTrying";
 
 export interface UseAccountOptions {
   /**
@@ -20,6 +21,9 @@ export interface UseAccountOptions {
  */
 export const ACCOUNT_SYNC_MS = 15_000;
 
+/** After a failed read. The same for every reader, because SWR hands the next go to whichever of them came first. */
+const RETRY_MS = 5000;
+
 /**
  * The account snapshot, shared by every page through SWR's cache: the
  * first page shows skeletons once, later pages render at once and
@@ -33,7 +37,7 @@ export function useAccount(options: UseAccountOptions = {}) {
     dedupingInterval: 4000,
     // 401 redirects to sign-in and 403 is a closed account: retrying helps neither.
     shouldRetryOnError: (failure) => !(isApiError(failure) && (failure.status === 401 || failure.status === 403)),
-    errorRetryCount: 2,
+    onErrorRetry: keepTrying(RETRY_MS),
   });
 
   // SWR keeps the last good answer when a refetch fails. If the account

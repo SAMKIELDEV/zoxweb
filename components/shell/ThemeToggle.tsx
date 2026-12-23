@@ -2,7 +2,7 @@
 
 import { Moon, Sun } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/cn";
-import { applyTheme, currentTheme } from "@/lib/theme";
+import { currentTheme, switchTheme } from "@/lib/theme";
 
 interface ThemeToggleProps {
   /**
@@ -15,9 +15,9 @@ interface ThemeToggleProps {
 }
 
 /**
- * Switches between light and dark. Which icon shows is decided in CSS
- * from the data-theme attribute, so the server and the browser always
- * render the same markup.
+ * Switches between light and dark: the new theme opens out from this
+ * button. Which icon shows is decided in CSS from the data-theme attribute,
+ * so the server and the browser always render the same markup.
  */
 export function ThemeToggle({ tone = "plain", className }: ThemeToggleProps) {
   const tinted = tone === "tinted";
@@ -33,10 +33,10 @@ export function ThemeToggle({ tone = "plain", className }: ThemeToggleProps) {
     <button
       type="button"
       aria-label="Switch between light and dark theme"
-      onClick={() => applyTheme(currentTheme() === "dark" ? "light" : "dark")}
+      onClick={(event) => switchTheme(currentTheme() === "dark" ? "light" : "dark", event.currentTarget)}
       className={cn(
         "group flex size-11 items-center justify-center rounded-md text-ink-2 transition-colors duration-(--dur-fast) ease-zox hover:text-ink",
-        !tinted && "hover:bg-wash",
+        !tinted && "hover:bg-line/45",
         className,
       )}
     >

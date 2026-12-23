@@ -6,9 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/States";
 import type { Activity } from "@/lib/api/types";
-
-/** The backend returns at most this many events and has no further pages. */
-const BACKEND_LIMIT = 20;
+import { RECENT_LIMIT } from "@/lib/wallet";
 
 /** The rows shown before "Show all", and in the loading placeholder. */
 const FIRST_ROWS = 5;
@@ -36,14 +34,14 @@ export function ActivityList({ items }: { items: Activity[] }) {
         />
       ) : (
         <>
-          <ActivityRows items={open ? items : items.slice(0, FIRST_ROWS)} stacked />
+          <ActivityRows items={open ? items : items.slice(0, FIRST_ROWS)} />
           {more ? (
             <Button variant="quiet" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-2 -ml-5">
               {open ? "Show fewer" : `Show all ${items.length}`}
             </Button>
           ) : null}
-          {open && items.length >= BACKEND_LIMIT ? (
-            <p className="mt-1 text-sm text-ink-2">These are your {BACKEND_LIMIT} most recent.</p>
+          {open && items.length >= RECENT_LIMIT ? (
+            <p className="mt-1 text-sm text-ink-2">These are your {RECENT_LIMIT} most recent.</p>
           ) : null}
         </>
       )}
@@ -56,7 +54,7 @@ export function ActivityListSkeleton() {
   return (
     <div aria-hidden="true" className="min-w-0">
       <Skeleton className="mb-4 h-lh w-44 text-lg" />
-      <ActivityRowsSkeleton rows={FIRST_ROWS} stacked />
+      <ActivityRowsSkeleton rows={FIRST_ROWS} />
       <div className="mt-2 h-11" />
     </div>
   );

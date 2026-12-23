@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
+import { useHandOffFocus } from "@/hooks/useHandOffFocus";
 import { cn } from "@/lib/cn";
 import { Button } from "./Button";
 
@@ -26,7 +27,8 @@ interface ErrorStateProps {
   /** What failed, in plain words. Never a raw error or status code. */
   message: string;
   onRetry?: () => void;
-  retryLabel?: string;
+  /** Another go is under way. The button says so when it was the one pressed: a page also tries again by itself, every few seconds on Home. */
+  retrying?: boolean;
   className?: string;
   /**
    * Where focus goes when this block is replaced while focus is inside it.
@@ -46,26 +48,15 @@ interface ErrorStateProps {
  * change of its label ("Try again", "Trying again") is not read out as a
  * fresh alert each time.
  */
-export function ErrorState({ message, onRetry, retryLabel = "Try again", className, focusAfter }: ErrorStateProps) {
+export function ErrorState({ message, onRetry, retrying = false, className, focusAfter }: ErrorStateProps) {
   const block = useRef<HTMLDivElement>(null);
 
-  // When a retry works, the page replaces this block and the button that
-  // had focus is gone. Hand focus to the page's main region so a keyboard
-  // user is not dropped back at the top of the document, or to the place
-  // the caller names in `focusAfter`. This runs as a layout cleanup because
-  // that is the last moment the button is still in the page and still
-  // focused. `focusAfter` is read a moment later, once the page has changed:
-  // if what it names left the page along with this block, it is empty by
-  // then, and the main region takes focus as it would have.
-  useLayoutEffect(() => {
-    const node = block.current;
-    return () => {
-      if (!node || !node.contains(document.activeElement)) return;
-      const main = node.closest("main");
-      queueMicrotask(() => (focusAfter?.current ?? main)?.focus({ preventScroll: true }));
-    };
-    // Set up once. `focusAfter` is a ref: the same object on every render.
-  }, []);
+  // `pressed` holds until the go it started is over.
+  const [last, setLast] = useState({ retrying, pressed: false });
+  if (last.retrying !== retrying) setLast({ retrying, pressed: last.pressed && retrying });
+
+  // When a retry works, the page replaces this block and the button that had focus is gone.
+  useHandOffFocus(block, focusAfter);
 
   return (
     <div ref={block} className={cn("flex flex-col items-start gap-4 py-6", className)}>
@@ -73,8 +64,16 @@ export function ErrorState({ message, onRetry, retryLabel = "Try again", classNa
         {message}
       </p>
       {onRetry ? (
-        <Button variant="secondary" onClick={onRetry}>
-          {retryLabel}
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setLast({ retrying, pressed: true });
+            onRetry();
+          }}
+          busy={retrying && last.pressed}
+          busyLabel="Trying again"
+        >
+          Try again
         </Button>
       ) : null}
     </div>

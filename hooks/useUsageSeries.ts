@@ -4,6 +4,7 @@ import useSWR from "swr";
 import { getUsage, usageKey } from "@/lib/api/account";
 import { isApiError, type ApiError } from "@/lib/api/client";
 import type { UsagePeriod, UsageSeries } from "@/lib/api/types";
+import { keepTrying } from "./keepTrying";
 import { ACCOUNT_SYNC_MS } from "./useAccount";
 
 /** Longer periods change little from one minute to the next, and their answer is bigger, so they are read less often. */
@@ -28,13 +29,14 @@ export function readerTimeZone(): string {
  */
 export function useUsageSeries(days: UsagePeriod, enabled: boolean) {
   const key = enabled ? usageKey(days, readerTimeZone()) : null;
+  const every = days >= LONG_PERIOD_DAYS ? LONG_PERIOD_SYNC_MS : ACCOUNT_SYNC_MS;
   const { data, error, isLoading, isValidating, mutate } = useSWR<UsageSeries, ApiError>(key, getUsage, {
-    refreshInterval: days >= LONG_PERIOD_DAYS ? LONG_PERIOD_SYNC_MS : ACCOUNT_SYNC_MS,
+    refreshInterval: every,
     refreshWhenHidden: false,
     keepPreviousData: true,
     dedupingInterval: 4000,
     shouldRetryOnError: (failure) => !(isApiError(failure) && [401, 403, 409].includes(failure.status)),
-    errorRetryCount: 2,
+    onErrorRetry: keepTrying(every),
   });
 
   return { series: data, error, isLoading, isValidating, refresh: () => mutate() };

@@ -176,8 +176,8 @@ export function DownloadData({ number, onRunningChange }: DownloadDataProps) {
         <p className={actionWords}>
           <CopyOffer number={number} />
         </p>
-        <Button variant="secondary" busy={busy} onClick={() => void download()} className="w-full shrink-0 sm:w-auto">
-          {busy ? "Gathering your data" : "Download my data"}
+        <Button variant="secondary" busy={busy} busyLabel="Gathering your data" onClick={() => void download()} className="w-full shrink-0 sm:w-auto">
+          Download my data
         </Button>
       </div>
       {/* Sighted readers get the count at every page. It is hidden from assistive tech, which gets the paced copy below. */}

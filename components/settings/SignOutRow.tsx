@@ -35,8 +35,8 @@ export function SignOutRow() {
       <div className="flex flex-col gap-4 border-y border-line py-4 sm:flex-row sm:items-baseline sm:justify-between">
         {/* The session is SAMKIEL ID's and shared, so this is not only Zox. */}
         <p className="text-base text-ink-2">Sign out of Zox and your SAMKIEL ID in this browser.</p>
-        <Button variant="secondary" onClick={() => void signOut()} busy={busy} className="w-full shrink-0 sm:w-auto">
-          {busy ? "Signing out" : "Sign out"}
+        <Button variant="secondary" onClick={() => void signOut()} busy={busy} busyLabel="Signing out" className="w-full shrink-0 sm:w-auto">
+          Sign out
         </Button>
       </div>
       {failed ? (

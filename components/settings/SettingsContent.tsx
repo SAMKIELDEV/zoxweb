@@ -68,7 +68,7 @@ export function SettingsContent() {
           <ErrorState
             message="Couldn't load your settings. Try again."
             onRetry={() => void refresh()}
-            retryLabel={isValidating ? "Trying again" : "Try again"}
+            retrying={isValidating}
             className="border-y border-line"
           />
         </Column>

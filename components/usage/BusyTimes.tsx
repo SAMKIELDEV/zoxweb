@@ -151,7 +151,7 @@ export function BusyTimes({ accountId }: { accountId: string }) {
         <ErrorState
           message="Couldn't load your busy times. Try again."
           onRetry={() => void refresh()}
-          retryLabel={isValidating ? "Trying again" : "Try again"}
+          retrying={isValidating}
         />
       ) : (
         <BusyTimesSkeletonBody />

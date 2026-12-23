@@ -11,10 +11,12 @@ interface TextLinkProps {
   className?: string;
   /** Opens in a new tab and skips the client router. */
   external?: boolean;
+  /** Loads the whole page ahead, so it opens at once. For the few places people go next. */
+  prefetch?: boolean;
 }
 
 /** An inline link. The underline is the signal, so color is never the only one. */
-export function TextLink({ href, children, className, external }: TextLinkProps) {
+export function TextLink({ href, children, className, external, prefetch }: TextLinkProps) {
   const classes = cn(textLinkClass, className);
   if (external) {
     return (
@@ -24,7 +26,7 @@ export function TextLink({ href, children, className, external }: TextLinkProps)
     );
   }
   return (
-    <Link href={href} className={classes}>
+    <Link href={href} prefetch={prefetch} className={classes}>
       {children}
     </Link>
   );

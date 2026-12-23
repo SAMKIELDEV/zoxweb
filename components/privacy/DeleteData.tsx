@@ -308,8 +308,8 @@ export function DeleteData({ number, downloading, noticeDays }: DeleteDataProps)
             </p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               {/* Never disabled: until the word is right, a press says what is missing. */}
-              <Button type="submit" variant="danger" busy={busy} className="w-full sm:w-auto">
-                {busy ? "Deleting your data" : "Delete my data for good"}
+              <Button type="submit" variant="danger" busy={busy} busyLabel="Deleting your data" className="w-full sm:w-auto">
+                Delete my data for good
               </Button>
               {/* While deleting it ignores presses, as close() does, but keeps its place in the tab order. */}
               <Button variant="quiet" aria-disabled={busy || undefined} onClick={close} className="w-full sm:w-auto">

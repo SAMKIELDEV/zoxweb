@@ -7,11 +7,14 @@ export interface NavItem {
   icon: Icon;
 }
 
+/** Billing's row also shows the balance. */
+export const BILLING_ITEM: NavItem = { href: "/dashboard/billing", label: "Billing", icon: Wallet };
+
 /** The pages in the body of the nav, in order. */
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: House },
   { href: "/dashboard/usage", label: "Usage", icon: ChartBar },
-  { href: "/dashboard/billing", label: "Billing", icon: Wallet },
+  BILLING_ITEM,
   { href: "/dashboard/referrals", label: "Referrals", icon: Gift },
 ];
 

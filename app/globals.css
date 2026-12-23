@@ -102,6 +102,15 @@
 
   /* Motion */
   --ease-zox: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The moves CSS plays by itself (DESIGN.md section 9), as animate-*.
+     "backwards", not "both": an element left holding an opacity keeps a
+     stacking context of its own for good. */
+  --animate-settle: zox-settle var(--dur-base) var(--ease-zox) backwards;
+  --animate-swap: zox-settle var(--dur-fast) var(--ease-zox) backwards;
+  --animate-arrive: zox-arrive var(--dur-base) var(--ease-zox) backwards;
+  --animate-glow: zox-glow 3s ease-in;
+  --animate-breathe: zox-breathe 1.6s ease-in-out 3;
+  --animate-working: zox-working 5s cubic-bezier(0.1, 0.7, 0.2, 1) 300ms both;
 
   /*
     Marketing tokens (DESIGN.md section 14). Taken from the landing page
@@ -484,6 +493,181 @@
     }
   }
 
+  /* Settle and Swap: what takes a place fades in there. */
+  @keyframes zox-settle {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Something is on its way. Three breaths, then it holds still. */
+  @keyframes zox-breathe {
+    50% {
+      opacity: 0.4;
+    }
+  }
+  /* The line along the foot of a button at work. It stops short of the
+     end: how much is left is not known. */
+  @keyframes zox-working {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(0.92);
+    }
+  }
+
+  /* The phone menu (components/shell/MobileBar.tsx) unrolls from the bar
+     and rolls back up, quicker, while the page behind it dims. It is a
+     native dialog: "display" and "overlay" keep it on screen while it
+     closes, and @starting-style is where it opens from. A browser without
+     those opens and closes it at once. Safari knows "display" but not
+     "overlay": there it closes outside the top layer, in the place its own
+     classes give it. Its three lines become an X. */
+  .menu-sheet {
+    clip-path: inset(0 0 100%);
+    transition:
+      clip-path var(--dur-fast) var(--ease-zox),
+      display var(--dur-fast) allow-discrete,
+      overlay var(--dur-fast) allow-discrete;
+  }
+  /* Past the lower edge, so the sheet's shadow shows. */
+  .menu-sheet[open] {
+    clip-path: inset(0 0 -4rem);
+    transition-duration: var(--dur-base);
+  }
+  .menu-sheet::backdrop {
+    background-color: transparent;
+    transition:
+      background-color var(--dur-fast) var(--ease-zox),
+      display var(--dur-fast) allow-discrete,
+      overlay var(--dur-fast) allow-discrete;
+  }
+  .menu-sheet[open]::backdrop {
+    background-color: color-mix(in srgb, var(--color-shade) 30%, transparent);
+    transition-duration: var(--dur-base);
+  }
+  .menu-sheet .menu-line {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform var(--dur-base) var(--ease-zox),
+      opacity var(--dur-fast) var(--ease-zox);
+  }
+  .menu-sheet[open] .menu-line:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+  .menu-sheet[open] .menu-line:nth-child(2) {
+    opacity: 0;
+  }
+  .menu-sheet[open] .menu-line:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+  @starting-style {
+    .menu-sheet[open] {
+      clip-path: inset(0 0 100%);
+    }
+    .menu-sheet[open]::backdrop {
+      background-color: transparent;
+    }
+    .menu-sheet[open] .menu-line:nth-child(1),
+    .menu-sheet[open] .menu-line:nth-child(3) {
+      transform: none;
+    }
+    .menu-sheet[open] .menu-line:nth-child(2) {
+      opacity: 1;
+    }
+  }
+
+  /* One mark is one credit (components/home/CreditMarks.tsx). A standing
+     mark is a credit still there. A spent one drops to a stub, and turns
+     the color of what it went on. clip-path does both, so nothing around
+     it moves. They stand up once, from the left, when the page is drawn;
+     --turn is a mark's place among those that change together. */
+  .credit-mark {
+    clip-path: inset(0 round 3px);
+    transition:
+      clip-path var(--dur-slow) var(--ease-zox) calc(var(--turn) * 45ms),
+      background-color var(--dur-base) var(--ease-zox) calc(var(--turn) * 45ms);
+    animation: zox-stand var(--dur-slow) var(--ease-zox) calc(60ms + var(--place) * 22ms) backwards;
+  }
+  .credit-mark[data-spent="true"] {
+    clip-path: inset(calc(100% - 10px) 0 0 round 3px);
+  }
+  @keyframes zox-stand {
+    from {
+      clip-path: inset(100% 0 0 round 3px);
+    }
+  }
+  /* A request that has just come in is lit for three seconds. */
+  @keyframes zox-glow {
+    from {
+      opacity: 1;
+    }
+  }
+  /* Rise, for words that take the place of others. */
+  @keyframes zox-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* View transitions. Pages arrive by themselves (PageEnter.tsx), so the
+     old page is not faded into the new one; only a thing that travels
+     from one page to the next moves here. Presses go through to the page
+     underneath while one runs (not while the theme opens: lib/theme.ts). */
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-old(root) {
+    display: none;
+  }
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  /* The 14 days of columns between Home and Usage (ColumnStack.tsx): the
+     same columns on both, so they stretch from one plot to the other. */
+  ::view-transition-group(.columns-travel) {
+    animation-duration: var(--dur-slow);
+    animation-timing-function: var(--ease-zox);
+  }
+  ::view-transition-old(.columns-travel),
+  ::view-transition-new(.columns-travel) {
+    height: 100%;
+    object-fit: fill;
+    animation-duration: var(--dur-base);
+  }
+  /* Going to a part of the page where the other plot is out of sight, the
+     columns have nowhere to travel to. They go at once with their page. */
+  ::view-transition-old(.columns-travel):only-child {
+    display: none;
+  }
+  /* The theme opens out from its button (lib/theme.ts), over the old one.
+     Every color is the new one from the start: none may fade over. */
+  :root[data-theme-opening] *,
+  :root[data-theme-opening] *::before,
+  :root[data-theme-opening] *::after {
+    transition: none !important;
+  }
+  :root[data-theme-opening]::view-transition-old(root) {
+    display: block;
+    animation: none;
+  }
+  /* Not ease-zox: this covers the whole window, and starting that fast it
+     reads as a flash. */
+  :root[data-theme-opening]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: zox-open-out var(--dur-slow) cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes zox-open-out {
+    from {
+      clip-path: circle(0 at var(--theme-at));
+    }
+    to {
+      clip-path: circle(var(--theme-reach) at var(--theme-at));
+    }
+  }
+
   /* The Usage charts draw in once, on first load: the columns grow from
      the baseline, the ring and the lines uncover from their start. Used
      with motion-safe:, so with reduced motion they are simply there. */
@@ -498,6 +682,15 @@
     }
     to {
       clip-path: inset(-10% 0 -10% 0);
+    }
+  }
+
+  /* The line between the two linked names (components/home/LinkedLine.tsx).
+     It grows from --from, a scale: down on phones, across from 640px. One
+     name for both, or it would draw itself again when a phone is turned. */
+  @keyframes zox-join {
+    from {
+      scale: var(--from);
     }
   }
 
@@ -517,9 +710,15 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
     *,
     *::before,
-    *::after {
+    *::after,
+    *::backdrop {
       animation-duration: 1ms !important;
       animation-delay: 0s !important;
       animation-iteration-count: 1 !important;

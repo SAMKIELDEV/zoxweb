@@ -146,7 +146,7 @@ export function SupportRequests({ requests, error, retrying, onRetry }: SupportR
               : "Couldn't load your requests. Try again."
           }
           onRetry={onRetry}
-          retryLabel={retrying ? "Trying again" : "Try again"}
+          retrying={retrying}
           className="border-y border-line"
         />
       ) : (

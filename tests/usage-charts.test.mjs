@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {axisTop,blockLabel,busyTimes,daysUsed,endLabelOffsets,heatLevel,hourLabel,isWeekly,kindTotals,leadingKind,ringParts,showsFreeLine,stepPath,tallestColumn,usageColumns,usageKind,usagePace,USAGE_KINDS} from '../lib/usageCharts.ts';
+import {axisTop,blockLabel,busyTimes,columnsScale,daysUsed,endLabelOffsets,heatLevel,hourLabel,isWeekly,kindTotals,leadingKind,ringParts,showsFreeLine,stepPath,tallestColumn,usageColumns,usageKind,usagePace,USAGE_KINDS} from '../lib/usageCharts.ts';
 
 const day=(n,credits=0,requests=credits?1:0)=>({date:new Date(Date.UTC(2026,8,1+n)).toISOString().slice(0,10),credits,requests});
 const sum=list=>list.reduce((a,b)=>a+b,0);
@@ -46,6 +46,13 @@ test('the axis ends on a round even number at or above the tallest column',()=>{
 test('the free line shows only on daily columns, and only when a day came near it',()=>{
  const columns=(max,days=14)=>usageColumns({days,daily:[day(0,max,1)],dailyByTool:[]});
  assert.equal(showsFreeLine(columns(9),14,15),false);assert.equal(showsFreeLine(columns(10),14,15),true);assert.equal(showsFreeLine(columns(200,90),90,15),false);
+});
+test('the scale covers the tallest day, and the free line with room above it',()=>{
+ const columns=list=>usageColumns({days:14,daily:list.map((credits,i)=>day(i,credits,1)),dailyByTool:[]});
+ assert.deepEqual(columnsScale(columns([2,9,4]),14,15),{tallest:1,freeLine:false,top:10});
+ assert.deepEqual(columnsScale(columns([2,12,4]),14,15),{tallest:1,freeLine:true,top:20});
+ assert.deepEqual(columnsScale(columns([2,41,4]),14,15),{tallest:1,freeLine:true,top:50});
+ assert.deepEqual(columnsScale(columns([0,0]),14,15),{tallest:-1,freeLine:false,top:4});
 });
 test('the ring goes once round, with a gap between parts and nothing too thin to see',()=>{
  const parts=ringParts({chat:50,media:49,search:1,other:0},400,3);

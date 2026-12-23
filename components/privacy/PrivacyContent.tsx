@@ -70,7 +70,7 @@ export function PrivacyContent() {
         <ErrorState
           message="Couldn't load your account. Try again."
           onRetry={() => void refresh()}
-          retryLabel={isValidating ? "Trying again" : "Try again"}
+          retrying={isValidating}
           className="max-w-160 border-y border-line"
         />
       );

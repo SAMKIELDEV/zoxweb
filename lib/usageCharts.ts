@@ -156,6 +156,21 @@ export function showsFreeLine(columns: UsageColumn[], days: number, freeDaily: n
   return !isWeekly(days) && columns.some((column) => column.credits * 3 >= freeDaily * 2);
 }
 
+/** When the free line is drawn, the axis goes a little past it, so the line never sits on the top edge. */
+const FREE_LINE_ROOM = 1.25;
+
+/**
+ * How the columns are drawn: which one carries its number, whether the free
+ * line shows, and how many credits the full height stands for. Usage and
+ * Home both draw the last 14 days, so both ask here: a day is as tall on
+ * one page as on the other.
+ */
+export function columnsScale(columns: UsageColumn[], days: number, freeDaily: number): { tallest: number; freeLine: boolean; top: number } {
+  const tallest = tallestColumn(columns);
+  const freeLine = showsFreeLine(columns, days, freeDaily);
+  return { tallest, freeLine, top: axisTop(Math.max(columns[tallest]?.credits ?? 0, freeLine ? freeDaily * FREE_LINE_ROOM : 0)) };
+}
+
 // ---------------------------------------------------------------------------
 // The ring
 // ---------------------------------------------------------------------------

@@ -128,7 +128,7 @@ export function TopUp({ currentTier }: { currentTier: Tier }) {
         <ErrorState
           message="Couldn't load the packages. Try again."
           onRetry={() => void refresh()}
-          retryLabel={isValidating ? "Trying again" : "Try again"}
+          retrying={isValidating}
         />
       );
     }
@@ -324,8 +324,8 @@ export function TopUp({ currentTier }: { currentTier: Tier }) {
         ) : null}
 
         <div>
-          <Button type="submit" variant="primary" busy={busy} disabled={!currency} className="w-full">
-            {busy ? "Opening checkout" : "Continue to payment"}
+          <Button type="submit" variant="primary" busy={busy} busyLabel="Opening checkout" disabled={!currency} className="w-full">
+            Continue to payment
           </Button>
           <p className="mt-3 text-sm text-ink-2">
             You pay in a {currency === "USD" ? "Bachs" : "Paystack"} window over this page. Credits arrive

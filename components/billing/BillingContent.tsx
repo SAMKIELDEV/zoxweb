@@ -2,12 +2,12 @@
 
 import { NotLinked } from "@/components/account/NotLinked";
 import { pageBlocks } from "@/components/shell/layout";
-import { nextFreeRefill, splitBalance } from "@/components/home/BalanceHero";
 import { LoadingRegion, Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { useAccount } from "@/hooks/useAccount";
 import type { Account, Wallet } from "@/lib/api/types";
 import { formatCount, formatWhenInline, tierLabel } from "@/lib/format";
+import { nextFreeRefill, splitBalance } from "@/lib/wallet";
 import { TopUp, TopUpSkeleton } from "./TopUp";
 import { TransactionList, TransactionListSkeleton } from "./TransactionList";
 
@@ -33,7 +33,7 @@ export function BillingContent() {
         <ErrorState
           message="Couldn't load your billing details. Try again."
           onRetry={() => void refresh()}
-          retryLabel={isValidating ? "Trying again" : "Try again"}
+          retrying={isValidating}
           className="border-y border-line"
         />
       );

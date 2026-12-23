@@ -115,7 +115,7 @@ export function ReferralsContent() {
         <ErrorState
           message={loadFailure(error.status)}
           onRetry={() => void refresh()}
-          retryLabel={isValidating ? "Trying again" : "Try again"}
+          retrying={isValidating}
           className="border-y border-line"
         />
       );
@@ -137,7 +137,7 @@ export function ReferralsContent() {
         <ErrorState
           message={loadFailure(invites.error.status)}
           onRetry={() => void invites.refresh()}
-          retryLabel={invites.isValidating ? "Trying again" : "Try again"}
+          retrying={invites.isValidating}
           className="border-y border-line"
         />
       );

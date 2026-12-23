@@ -139,8 +139,8 @@ export function LinkWhatsApp({ identityId }: { identityId: string }) {
               : "Zox lives in WhatsApp. Link your number to see your credits and usage."}
           </p>
 
-          <Button variant="primary" onClick={askForCode} busy={requesting} className="mt-8 w-full sm:w-auto">
-            {requesting ? "Getting your code" : view === "expired" ? "Get a new code" : "Link WhatsApp"}
+          <Button variant="primary" onClick={askForCode} busy={requesting} busyLabel="Getting your code" className="mt-8 w-full sm:w-auto">
+            {view === "expired" ? "Get a new code" : "Link WhatsApp"}
           </Button>
 
           {failureCopy ? (

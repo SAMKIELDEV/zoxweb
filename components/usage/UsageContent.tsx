@@ -64,7 +64,7 @@ export function UsageContent() {
           <ErrorState
             message="Couldn't load your usage. Try again."
             onRetry={() => void refresh()}
-            retryLabel={isValidating ? "Trying again" : "Try again"}
+            retrying={isValidating}
             className="border-y border-line"
           />
         ) : (
@@ -118,7 +118,7 @@ function PeriodUsage({ period }: { period: UsagePeriod }) {
       <ErrorState
         message="Couldn't load this period. Try again."
         onRetry={() => void refresh()}
-        retryLabel={isValidating ? "Trying again" : "Try again"}
+        retrying={isValidating}
         className={periodNotice}
       />
     );

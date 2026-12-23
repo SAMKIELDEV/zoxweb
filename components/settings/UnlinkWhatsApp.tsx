@@ -78,8 +78,8 @@ export function UnlinkWhatsApp({ phone, onUnlinked }: UnlinkWhatsAppProps) {
             from WhatsApp by sending UNLINK.
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-            <Button variant="danger" busy={busy} onClick={() => void unlink()} className="w-full sm:w-auto">
-              {busy ? "Unlinking" : "Unlink"}
+            <Button variant="danger" busy={busy} busyLabel="Unlinking" onClick={() => void unlink()} className="w-full sm:w-auto">
+              Unlink
             </Button>
             <Button ref={keepRef} variant="quiet" disabled={busy} onClick={() => setConfirming(false)} className="w-full sm:w-auto">
               Keep it linked
