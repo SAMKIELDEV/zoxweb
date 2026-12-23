@@ -82,20 +82,28 @@ interface ButtonLinkProps {
   /** Opens in a new tab and skips the client router. */
   external?: boolean;
   shape?: ButtonShape;
+  /**
+   * For a link that a script gives a new address before React starts (the
+   * invite page's chat links, lib/invite.ts): a data attribute for the
+   * script to find it by, and permission for the address to differ from
+   * the server's. Both go onto the link as they are.
+   */
+  suppressHydrationWarning?: boolean;
+  [dataAttribute: `data-${string}`]: string | undefined;
 }
 
 /** A link that looks like a button, for actions that navigate. */
-export function ButtonLink({ href, variant, size, className, children, external, shape }: ButtonLinkProps) {
+export function ButtonLink({ href, variant, size, className, children, external, shape, ...mark }: ButtonLinkProps) {
   const classes = buttonClass(variant, size, className, shape);
   if (external) {
     return (
-      <a href={href} className={classes} target="_blank" rel="noreferrer">
+      <a href={href} className={classes} target="_blank" rel="noreferrer" {...mark}>
         {children}
       </a>
     );
   }
   return (
-    <Link href={href} className={classes}>
+    <Link href={href} className={classes} {...mark}>
       {children}
     </Link>
   );

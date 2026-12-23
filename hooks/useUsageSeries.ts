@@ -6,8 +6,12 @@ import { isApiError, type ApiError } from "@/lib/api/client";
 import type { UsagePeriod, UsageSeries } from "@/lib/api/types";
 import { ACCOUNT_SYNC_MS } from "./useAccount";
 
+/** Longer periods change little from one minute to the next, and their answer is bigger, so they are read less often. */
+const LONG_PERIOD_DAYS = 30;
+const LONG_PERIOD_SYNC_MS = 60_000;
+
 /** The reader's own time zone, or UTC where the browser will not say. */
-function readerTimeZone(): string {
+export function readerTimeZone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   } catch {
@@ -25,7 +29,7 @@ function readerTimeZone(): string {
 export function useUsageSeries(days: UsagePeriod, enabled: boolean) {
   const key = enabled ? usageKey(days, readerTimeZone()) : null;
   const { data, error, isLoading, isValidating, mutate } = useSWR<UsageSeries, ApiError>(key, getUsage, {
-    refreshInterval: ACCOUNT_SYNC_MS,
+    refreshInterval: days >= LONG_PERIOD_DAYS ? LONG_PERIOD_SYNC_MS : ACCOUNT_SYNC_MS,
     refreshWhenHidden: false,
     keepPreviousData: true,
     dedupingInterval: 4000,

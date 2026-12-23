@@ -10,6 +10,12 @@
    flips the ancestor to "shown" once it is genuinely in view. */
 @custom-variant pre-reveal (&:where([data-motion="ok"] [data-reveal="pending"] *));
 
+/* short-rail: the 64px icon rail (768 to 1023px wide) in a window too short
+   to hold it. The rail needs 523px of height (the sum is in
+   components/shell/SidebarNav.tsx); 33rem, 528px, is the next whole rem
+   above that. There the rail stops being fixed and scrolls with the page. */
+@custom-variant short-rail (@media (48rem <= width < 64rem) and (height < 33rem));
+
 /*
   Zox tokens. Source of truth: DESIGN.md section 2.
   Raw color values live in this file only. Components use the semantic
@@ -51,6 +57,20 @@
   --color-danger: #a33a2b;
   --color-warning: #a8741a;
 
+  /* Charts (DESIGN.md, "Charts"). One color per kind of request, the same
+     on every chart. Each pair can be told apart by people with red-green
+     color blindness in both themes, and each color is at least 3:1 on
+     paper and surface. heat-1 to heat-4: fewer to more, for busy times. */
+  --color-chart-chat: #c4703f; /* accent */
+  --color-chart-media: #823c7c;
+  --color-chart-search: #557ac1;
+  --color-chart-other: #8a7f73; /* ink-3 */
+  --color-chart-before: #958a7d; /* the period before, on "Your pace" */
+  --color-heat-1: #efd3bf;
+  --color-heat-2: #e0ab88;
+  --color-heat-3: #cb7f51;
+  --color-heat-4: #934e27;
+
   /* Type */
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
@@ -86,7 +106,7 @@
   /*
     Marketing tokens (DESIGN.md section 14). Taken from the landing page
     design and used by components/marketing only. The dashboard does not
-    use them: its rules (no white surfaces, no gradients but the chart's area fill) still stand there.
+    use them: its rules (no white surfaces, no gradients) still stand there.
   */
   --color-card: #ffffff; /* feature and pricing cards, the person's chat bubbles */
   --color-band: #f5ede5; /* the tinted "Why Zox" section */
@@ -206,6 +226,16 @@
   --color-danger: #e0806f;
   --color-warning: #d6a04a;
 
+  --color-chart-chat: #d4845a;
+  --color-chart-media: #934b8f;
+  --color-chart-search: #569cd0;
+  --color-chart-other: #7a6f63;
+  --color-chart-before: #7d7062;
+  --color-heat-1: #4a2f1e;
+  --color-heat-2: #7a4a2f;
+  --color-heat-3: #ab6845;
+  --color-heat-4: #e39a70;
+
   --shadow-soft: 0 2px 16px rgb(8 5 2 / 0.3);
   --shadow-lift: 0 2px 4px rgb(8 5 2 / 0.3), 0 16px 40px rgb(8 5 2 / 0.4);
 
@@ -260,6 +290,15 @@
     --color-ink-2: #5e544b;
     --color-ink-3: #8a7f73;
     --color-accent-ink: #a85c30;
+    --color-chart-chat: #c4703f;
+    --color-chart-media: #823c7c;
+    --color-chart-search: #557ac1;
+    --color-chart-other: #8a7f73;
+    --color-chart-before: #958a7d;
+    --color-heat-1: #efd3bf;
+    --color-heat-2: #e0ab88;
+    --color-heat-3: #cb7f51;
+    --color-heat-4: #934e27;
     color-scheme: light;
   }
 }
@@ -442,6 +481,23 @@
   @keyframes zox-bubble-in {
     from {
       opacity: 0;
+    }
+  }
+
+  /* The Usage charts draw in once, on first load: the columns grow from
+     the baseline, the ring and the lines uncover from their start. Used
+     with motion-safe:, so with reduced motion they are simply there. */
+  @keyframes zox-rise {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes zox-uncover {
+    from {
+      clip-path: inset(-10% 100% -10% 0);
+    }
+    to {
+      clip-path: inset(-10% 0 -10% 0);
     }
   }
 

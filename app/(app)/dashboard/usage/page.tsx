@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/shell/PageHeader";
 import { UsageContent } from "@/components/usage/UsageContent";
 
 export const metadata: Metadata = { title: "Usage" };
 
-/** Usage: credits per day over a chosen period, where they went, and recent activity. */
+/**
+ * Usage: how many credits went over a chosen period, on what, and whether
+ * that is more than before. The title is in UsageContent, because the
+ * period switch beside it is part of the page's state.
+ */
 export default function UsagePage() {
-  return (
-    <>
-      <PageHeader title="Usage" />
-      <UsageContent />
-    </>
-  );
+  return <UsageContent />;
 }

@@ -155,10 +155,12 @@ export function formatWhenInline(value: string | Date, now: Date = new Date()): 
 
 const ACTION_LABELS: Record<string, string> = {
   chat: "Chat",
+  voiceNote: "Voice note",
   webSearch: "Web search",
   youtubeSummary: "YouTube summary",
   pdfReader: "PDF summary",
   imageUnderstanding: "Image analysis",
+  imageGeneration: "Image generation",
   socialMediaDownload: "Media download",
   paperSearch: "Paper search",
   citationLookup: "Citation lookup",

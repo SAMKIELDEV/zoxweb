@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, Ref } from "react";
 import { cn } from "@/lib/cn";
 
 interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id"> {
@@ -7,10 +7,12 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id"> {
   label: string;
   hint?: string;
   error?: string;
+  /** The input itself, for moving focus to it. */
+  ref?: Ref<HTMLInputElement>;
 }
 
 /** A labelled text input. The label is always visible, above the input. */
-export function Field({ id, label, hint, error, className, name, ...rest }: FieldProps) {
+export function Field({ id, label, hint, error, className, name, ref, ...rest }: FieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
@@ -21,6 +23,7 @@ export function Field({ id, label, hint, error, className, name, ...rest }: Fiel
         {label}
       </label>
       <input
+        ref={ref}
         id={id}
         name={name ?? id}
         aria-describedby={describedBy}

@@ -1,5 +1,14 @@
 import { createHash } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  DASHBOARD_HEADER,
+  DASHBOARD_HEADER_VALUE,
+  accountRequestAllowed,
+  accountRequestTimeout,
+  exportPageQuery,
+  isExportPage,
+  needsDashboardHeader,
+} from "@/lib/accountRoutes";
 import { ACCESS_COOKIE, REFRESH_COOKIE, isLocalHost } from "@/lib/session";
 
 /**
@@ -14,7 +23,11 @@ import { ACCESS_COOKIE, REFRESH_COOKIE, isLocalHost } from "@/lib/session";
  *
  * Because the cookies are sent on requests from any site, every request
  * that changes something must come from this site's own pages: see
- * validOrigin.
+ * validOrigin. A read from these pages carries no Origin to check, and
+ * most reads change nothing. The data export's reads are the exception
+ * (the person is told on WhatsApp that their data was downloaded), so
+ * each must carry the header that only the dashboard's own script can
+ * set: see needsDashboardHeader in lib/accountRoutes.ts.
  */
 
 export const idBase = (process.env.SAMKIEL_ID_URL || "https://id.samkiel.tech").replace(/\/$/, "");
@@ -219,6 +232,9 @@ export async function endSession(request: NextRequest): Promise<NextResponse> {
  * browser does that through /api/session/refresh (lib/api/client.ts), so
  * renewals happen in one place and one at a time.
  */
+/** The requests whose query is the usage charts': "/usage/times" has no period, and the backend ignores one. */
+const USAGE_PATHS: readonly string[] = ["/usage", "/usage/times"];
+
 /** The chart's period and the visitor's time zone, and nothing else from the query. */
 function usageQuery(request: NextRequest): string {
   const from = request.nextUrl.searchParams;
@@ -233,18 +249,20 @@ function usageQuery(request: NextRequest): string {
 
 export async function proxyAccount(request: NextRequest, suffix = ""): Promise<NextResponse> {
   if (request.method !== "GET" && !validOrigin(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
-  const paymentGet = suffix === "/payments/packages" || /^\/payments\/transactions\/[A-Za-z0-9_-]{1,64}$/.test(suffix);
-  const usageGet = suffix === "/usage";
-  if (!(request.method === "GET" && (suffix === "" || paymentGet || usageGet)) && !(request.method === "POST" && ["/link-code", "/unlink", "/payments/checkout"].includes(suffix))) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // The data export is a read another site could start with a link or an image, so it must carry the dashboard's own header.
+  if (needsDashboardHeader(request.method, suffix) && request.headers.get(DASHBOARD_HEADER) !== DASHBOARD_HEADER_VALUE) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  // The allowed paths, and how long each may take, are in lib/accountRoutes.ts.
+  if (!accountRequestAllowed(request.method, suffix)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // Only the usage charts and the export's pages take a query, and only their own keys are passed on.
+  const query = USAGE_PATHS.includes(suffix) ? usageQuery(request) : isExportPage(suffix) ? exportPageQuery(request.nextUrl.searchParams.get("before")) : "";
+  if (query === null) return NextResponse.json({ error: "Invalid page" }, { status: 400 });
   const unauthorized = () => NextResponse.json({ error: "Please sign in again" }, { status: 401, headers: { "Cache-Control": "no-store" } });
   const accessToken = readCookie(request, ACCESS_COOKIE);
   if (!accessToken) return unauthorized();
   const body = request.method === "POST" ? await request.text() : undefined;
   if (body && body.length > 8192) return NextResponse.json({ error: "Request too large" }, { status: 413 });
   try {
-    // Only the usage charts take a query, and only these two keys are passed on.
-    const query = usageGet ? usageQuery(request) : "";
-    const upstream = await fetch(`${backendBase}/api/account${suffix}${query}`, { method: request.method, headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }, body, cache: "no-store", signal: AbortSignal.timeout(suffix === "/payments/checkout" ? 45000 : 15000) });
+    const upstream = await fetch(`${backendBase}/api/account${suffix}${query}`, { method: request.method, headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }, body, cache: "no-store", signal: AbortSignal.timeout(accountRequestTimeout(suffix)) });
     if (upstream.status === 401) return unauthorized();
     return NextResponse.json(await upstream.json(), { status: upstream.status, headers: { "Cache-Control": "no-store" } });
   } catch { return NextResponse.json({ error: "Account service unavailable. Try again shortly." }, { status: 503 }); }

@@ -5,6 +5,7 @@
  */
 
 import type { UsageDay, UsageTotal, UsageToolTotal } from "./api/types";
+import { usageKind, type UsageKind } from "./usageCharts";
 
 /** Anything with a type, a request count and a credit count: all-time totals or one period's. */
 type UsageCount = Pick<UsageTotal, "action_type"> & { requests: number | string; credits: number | string };
@@ -22,12 +23,9 @@ export interface UsageRow {
   label: string;
   requests: number;
   credits: number;
-  /** This row's part of all credits used, from 0 to 1. Always 0 when no credits were used. */
-  share: number;
+  /** Which of the charts' kinds it belongs to, so its row wears that kind's color. */
+  kind: UsageKind;
 }
-
-/** The narrowest a bar is drawn, in percent of its track. */
-const MIN_BAR_PERCENT = 2;
 
 /**
  * Counts arrive as numbers and Postgres bigints as strings. Anything that
@@ -55,8 +53,7 @@ export function sumUsage(usage: UsageCount[]): UsageSums {
 /**
  * The rows of the breakdown. Types the dashboard has no name for are merged
  * into one "Other" row. Rows are ordered by credits used (most first), then
- * by requests (most first), then by name. A row's share is its credits over
- * all credits used, or 0 when none were used.
+ * by requests (most first), then by name.
  */
 export function usageRows(usage: (UsageTotal | UsageToolTotal)[]): UsageRow[] {
   const byLabel = new Map<string, UsageCount[]>();
@@ -65,22 +62,10 @@ export function usageRows(usage: (UsageTotal | UsageToolTotal)[]): UsageRow[] {
     byLabel.set(label, [...(byLabel.get(label) ?? []), item]);
   }
 
-  const total = sumUsage(usage).credits;
   return Array.from(byLabel, ([label, items]) => {
     const { credits, requests } = sumUsage(items);
-    return { label, requests, credits, share: total > 0 ? credits / total : 0 };
+    return { label, requests, credits, kind: usageKind(items[0].action_type) };
   }).sort((a, b) => b.credits - a.credits || b.requests - a.requests || a.label.localeCompare(b.label, "en"));
-}
-
-/**
- * How wide to draw a row's bar, as a percentage of its track. No share
- * means no bar (0). Any other share is drawn at least 2 percent wide, so a
- * small one can still be seen.
- */
-export function barPercent(share: number): number {
-  if (!(share > 0)) return 0;
-  const percent = Math.round(share * 10_000) / 100;
-  return Math.min(100, Math.max(MIN_BAR_PERCENT, percent));
 }
 
 // ---------------------------------------------------------------------------
@@ -95,7 +80,7 @@ function dayDate(date: string): Date | null {
 }
 
 const shortDay = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
-const longDay = new Intl.DateTimeFormat("en", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
+const weekdayDay = new Intl.DateTimeFormat("en", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
 /** "Nov 18". */
 export function formatDay(date: string): string {
@@ -103,10 +88,10 @@ export function formatDay(date: string): string {
   return parsed ? shortDay.format(parsed) : date;
 }
 
-/** "Wednesday, Nov 18". */
-export function formatDayLong(date: string): string {
+/** "Wed, Nov 18". */
+export function formatDayShort(date: string): string {
   const parsed = dayDate(date);
-  return parsed ? longDay.format(parsed) : date;
+  return parsed ? weekdayDay.format(parsed) : date;
 }
 
 /** Credits and requests over the whole period. */
@@ -120,27 +105,3 @@ export function sumDays(days: UsageDay[]): UsageSums {
   return { credits, requests };
 }
 
-/** The day with the most credits used, the latest one on a tie. Null when no credits were used. */
-export function busiestDay(days: UsageDay[]): UsageDay | null {
-  let best: UsageDay | null = null;
-  for (const day of days) {
-    if (toCount(day.credits) > 0 && (!best || toCount(day.credits) >= toCount(best.credits))) best = day;
-  }
-  return best;
-}
-
-/**
- * Which days get a date under the chart: the first, the last, and evenly
- * spaced ones between, about `count` in all, so the labels never crowd.
- */
-export function axisDays(length: number, count: number): Set<number> {
-  const marks = new Set<number>();
-  if (length <= 0) return marks;
-  if (length <= count) {
-    for (let i = 0; i < length; i++) marks.add(i);
-    return marks;
-  }
-  const step = (length - 1) / (count - 1);
-  for (let i = 0; i < count; i++) marks.add(Math.round(i * step));
-  return marks;
-}

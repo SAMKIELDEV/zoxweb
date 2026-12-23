@@ -12,22 +12,25 @@ export const USAGE_PERIODS: { days: UsagePeriod; label: string; short: string }[
 ];
 
 /**
- * Which period the Usage chart covers. Native radios (arrow keys move
+ * Which period the Usage charts cover. Native radios (arrow keys move
  * between them, the group is announced as one choice), drawn as a row of
- * three segments. Each segment is 44px tall, the minimum tap target.
+ * four segments, across the whole width on phones. Each segment is 44px
+ * tall, the minimum tap target.
  */
 export function PeriodToggle({ value, onChange }: { value: UsagePeriod; onChange: (days: UsagePeriod) => void }) {
   return (
     <fieldset>
       <legend className="sr-only">Period</legend>
-      <div className="inline-flex rounded-md border border-line p-0.5">
+      <div className="flex rounded-md border border-line p-0.5 sm:inline-flex">
         {USAGE_PERIODS.map((period) => (
           <label
             key={period.days}
             className={cn(
-              "relative flex h-11 min-w-14 cursor-pointer items-center justify-center rounded-sm px-3 text-sm tabular-nums",
+              "relative flex h-11 min-w-14 flex-1 cursor-pointer items-center justify-center rounded-sm px-3 text-sm tabular-nums",
               "transition-colors duration-(--dur-fast) ease-zox",
               "text-ink-2 hover:text-ink has-[:checked]:bg-wash has-[:checked]:font-medium has-[:checked]:text-ink",
+              // High contrast mode drops the fill that marks the choice.
+              "forced-colors:has-[:checked]:underline",
               radioLabelFocus,
             )}
           >

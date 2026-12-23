@@ -87,7 +87,7 @@ function Balance({ wallet, account }: { wallet: Wallet; account: Account }) {
         <span className="tabular-nums text-ink">{formatCount(parts.free)}</span> free {parts.free === 1 ? "credit" : "credits"} left today{refill ? ` · Refills ${formatWhenInline(refill)}` : " · Refill time unavailable"}
       </p>
       <p className="mt-1 text-sm text-ink-2">
-        <span className="tabular-nums text-ink">{formatCount(parts.purchased)}</span> purchased {parts.purchased === 1 ? "credit" : "credits"} that carry over · {tierLabel(account.tier)} plan
+        <span className="tabular-nums text-ink">{formatCount(parts.permanent)}</span> {parts.permanent === 1 ? "credit that carries over" : "credits that carry over"} · {tierLabel(account.tier)} plan
       </p>
     </section>
   );

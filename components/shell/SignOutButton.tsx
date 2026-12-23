@@ -1,6 +1,7 @@
 "use client";
 
 import { SignOut } from "@phosphor-icons/react/dist/ssr";
+import { useEffect, useRef } from "react";
 import { useSignOut } from "@/hooks/useSignOut";
 import { cn } from "@/lib/cn";
 import { NAV_ICON_SIZE } from "./nav";
@@ -21,10 +22,16 @@ interface SignOutButtonProps {
  *
  * A failure is always visible: under the button in the open sidebar and
  * the phone menu, and as a small note beside the 64px icon rail (768 to
- * 1023px), where there is no room under it.
+ * 1023px), where there is no room under it. In a short window the open
+ * sidebar scrolls, so the note is brought into view when it appears.
  */
 export function SignOutButton({ className, labelClassName }: SignOutButtonProps) {
   const { busy, failed, signOut } = useSignOut();
+  const note = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (failed) note.current?.scrollIntoView({ block: "nearest" });
+  }, [failed]);
 
   return (
     <div className="relative flex flex-col gap-1">
@@ -46,6 +53,7 @@ export function SignOutButton({ className, labelClassName }: SignOutButtonProps)
       </button>
       {failed ? (
         <p
+          ref={note}
           role="alert"
           className={
             "px-3 text-xs text-danger " +

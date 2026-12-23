@@ -33,7 +33,7 @@ export function purchaseAmount(transaction: Transaction): string {
 
 /**
  * The color a status is marked with on Billing, the one page that uses
- * status colors (DESIGN.md, "Dashboard shell"). Always shown beside the
+ * status marks (DESIGN.md, "Dashboard shell"). Always shown beside the
  * status word, never alone.
  */
 export type StatusTone = "positive" | "warning" | "danger" | "neutral";

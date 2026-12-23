@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ContactLines, hasContactLines } from "@/components/marketing/ContactLines";
 import { LegalPage, type LegalSection } from "@/components/marketing/LegalPage";
 import { OPERATOR, REGISTERED_ADDRESS } from "@/lib/contact";
+import { GRANT_MARKER_HOURS, LINK_SETTLE_HOURS, PAYMENT_NOTICE_DAYS } from "@/lib/privacy";
 import { OPEN_GRAPH_IMAGE, SITE_NAME, TWITTER_IMAGE } from "@/lib/site";
 
 const title = "Privacy Policy";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 /** Change this whenever the text below changes. */
-const UPDATED = "2026-12-22";
+const UPDATED = "2026-12-23";
 
 /**
  * The services that receive personal data, as found in the backend and
@@ -36,8 +37,8 @@ const PROCESSORS: { name: string; does: string; data: string }[] = [
   { name: "Bachs", does: "Takes payments in US dollars and gives the naira exchange rate.", data: "Your email address, the amount, and the card details you enter on Bachs's page." },
   { name: "Neon", does: "Hosts our database.", data: "Everything we keep, as listed in this policy." },
   { name: "Render", does: "Hosts the Zox service that answers your messages.", data: "Everything Zox processes, while it processes it." },
-  { name: "Vercel", does: "Hosts this website and the dashboard.", data: "Your visits to the website and dashboard, and the requests the dashboard makes for you." },
-  { name: "Telegram", does: "Delivers error alerts to our team.", data: "Internal account and request IDs and a description of the error. Never message content." },
+  { name: "Vercel", does: "Hosts this website and the dashboard.", data: "Your visits to the website and dashboard, and the requests the dashboard makes for you with their answers, while they pass through. That includes your data file when you download it and what you write in a help request." },
+  { name: "Telegram", does: "Delivers alerts to our team: errors, completed purchases, and a notice when a help request arrives.", data: "Internal account, request and purchase IDs. For an error: a description of it, and the last four digits of a WhatsApp number when it involves one. For a completed purchase: its time, credits, amount, currency and payment provider. For a help request: its topic and whether a WhatsApp number is linked. Never message content or what you wrote in a help request." },
 ];
 
 const sections: LegalSection[] = [
@@ -82,12 +83,22 @@ const sections: LegalSection[] = [
             <strong>Usage and request records</strong>: what kind of request you made, when, how much text the AI read
             and wrote, and the credits it used. We also record which social media links you asked Zox to download.
           </li>
+          <li>
+            <strong>Invites</strong>: who joined on whose invite link and when, and the bonus credits paid. The person
+            who invited you can see only two things: when you joined, and when their bonus was paid, which is when
+            your first purchase was confirmed. We never show them your name or number.
+          </li>
         </ul>
         <h3>When you use the dashboard</h3>
         <ul>
           <li>
-            <strong>Your SAMKIEL ID</strong>: an account identifier, your name and your email address, so we can link
-            your WhatsApp number and show your account.
+            <strong>Your SAMKIEL ID</strong>: an account identifier, your name, your username and your email address,
+            so we can link your WhatsApp number and show your account. Your username is the code in your invite link,
+            so anyone you share the link with can see it.
+          </li>
+          <li>
+            <strong>Help requests</strong> you send from the Help page: the topic, your message, the purchase it is
+            about if there is one, and your SAMKIEL ID email address, which we use to reply.
           </li>
           <li>
             <strong>Payment records</strong>: the pack, amount, currency, exchange rate, status and the payment
@@ -111,8 +122,9 @@ const sections: LegalSection[] = [
         <p>We use your data only for these purposes, each with its legal basis under the Act:</p>
         <ul>
           <li>
-            <strong>To provide Zox</strong>: answer your messages, run the tools you ask for, keep your conversation in
-            context, count credits and take payments. Basis: performing our contract with you (the{" "}
+            <strong>To provide Zox</strong>: answer your messages and help requests, run the tools you ask for, keep
+            your conversation in context, count credits, pay invite bonuses and take payments. Basis: performing our
+            contract with you (the{" "}
             <Link href="/terms">Terms of Service</Link>).
           </li>
           <li>
@@ -177,7 +189,16 @@ const sections: LegalSection[] = [
           <strong>Usage records</strong> (what each request cost, not what it said): 1 year.
         </li>
         <li>
+          <strong>Help requests</strong>: 1 year, then deleted automatically.
+        </li>
+        <li>
           <strong>Your account and credits</strong>: for as long as you use Zox, until you delete them.
+        </li>
+        <li>
+          <strong>Invite records</strong> (internal IDs, dates and credit amounts): for as long as the accounts exist.
+          Deleting your data removes the record of who invited you and takes you off the records of people you
+          invited. If a bonus was already paid for your invite, the person who invited you keeps the dates and the
+          amount, with nothing that points to you.
         </li>
         <li>
           <strong>Voice notes, PDFs and images</strong>: at most 6 hours, while Zox works on them.
@@ -191,7 +212,7 @@ const sections: LegalSection[] = [
         <li>
           <strong>Payment records</strong>: 6 years after the payment, because accounting and tax law requires it. The
           full notice the payment provider sends us, which includes your email address, is cut down to the payment
-          details after 90 days.
+          details after {PAYMENT_NOTICE_DAYS} days.
         </li>
       </ul>
     ),
@@ -215,14 +236,37 @@ const sections: LegalSection[] = [
           days.
         </p>
         <p>
-          <strong>Delete your data yourself:</strong> send Zox &ldquo;delete my data&rdquo; on WhatsApp, then reply
-          DELETE within 10 minutes. This deletes your chats, usage history, credits (bought ones too) and any SAMKIEL ID
-          link straight away, and cannot be undone. Payment records stay, without your contact details, for the time
-          the law requires.
+          <strong>Download your data yourself:</strong> in the dashboard, go to Settings, then Privacy &amp; data, and
+          choose &ldquo;Download my data&rdquo;. You get one JSON file with your account details, credits, chats,
+          usage, purchases, download records, invites and help requests.
         </p>
         <p>
-          You can also unlink your WhatsApp number at any time by replying UNLINK to Zox. If you are unhappy with how we
-          handle your data, you can complain to the Nigeria Data Protection Commission.
+          <strong>Delete your data yourself:</strong> in the dashboard, go to Settings, then Privacy &amp; data, choose
+          &ldquo;Delete my data&rdquo; and type DELETE. Or send Zox &ldquo;delete my data&rdquo; on WhatsApp, then reply
+          DELETE within 10 minutes. Either way, this deletes your chats, usage history, download records, help
+          requests, credits (bought ones too), the names and username we hold, the record of who invited you and any
+          SAMKIEL ID link. It happens straight away and cannot be undone. Payment records stay for the time the law
+          requires. The full notice the payment provider sent us for each payment, which can include your contact
+          details, stays too until it is cut down to the payment details after {PAYMENT_NOTICE_DAYS} days, as set out
+          under <a href="#how-long-we-keep-it">How long we keep it</a>. A scrambled marker of your number is kept for up
+          to {GRANT_MARKER_HOURS} hours after you delete, so free credits don&rsquo;t restart, and then it disappears. We cannot delete
+          your data while a payment started in the last 24 hours has not finished.
+        </p>
+        <p>
+          For the first {LINK_SETTLE_HOURS} hours after a WhatsApp number is linked to a SAMKIEL ID, the dashboard can
+          neither download that number&rsquo;s data nor delete it. This protects you if someone gets your number linked
+          to their account: Zox tells the number when it is linked, and replying UNLINK undoes it. This wait does not
+          hold back deleting on WhatsApp. When your data is downloaded from the dashboard, Zox tells your number on
+          WhatsApp if it can.
+        </p>
+        <p>You can also unlink your WhatsApp number at any time by replying UNLINK to Zox.</p>
+        <p>
+          If we have suspended you or closed your access, Zox does not answer your messages and the dashboard does not
+          open your account, so you cannot take these steps yourself. To get a copy of your number&rsquo;s data or have
+          it deleted, ask us, as described in <a href="#contact">Contact</a>.
+        </p>
+        <p>
+          If you are unhappy with how we handle your data, you can complain to the Nigeria Data Protection Commission.
         </p>
       </>
     ),

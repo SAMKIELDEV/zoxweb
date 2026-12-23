@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 /** Change this whenever the text below changes. */
-const UPDATED = "2026-11-15";
+const UPDATED = "2026-12-23";
 
 /** The windows this policy promises. Kept together so the text cannot disagree with itself. */
 const ASK_WITHIN_DAYS = 30;
@@ -57,6 +57,7 @@ const sections: LegalSection[] = [
       <ul>
         <li>Credits you have used. Each request is charged when it is answered, and that cost cannot be undone.</li>
         <li>Free daily credits. They cost nothing and are not money.</li>
+        <li>Bonus credits from invite links. They cost nothing and are not money.</li>
         <li>
           Credits left when we close your access for breaking our <Link href="/terms">Terms of Service</Link> or{" "}
           <Link href="/acceptable-use">Acceptable Use Policy</Link>.
@@ -74,6 +75,9 @@ const sections: LegalSection[] = [
           {hasContactLines(["support"]) ? ":" : <> through the <Link href="/contact">Contact</Link> page.</>}
         </p>
         <ContactLines lines={["support"]} />
+        <p>
+          If you use the dashboard, you can also send a refund request from its Help page and pick the purchase there.
+        </p>
         <p>Please include:</p>
         <ul>
           <li>the transaction reference from your dashboard&rsquo;s Billing page or the payment provider&rsquo;s receipt;</li>

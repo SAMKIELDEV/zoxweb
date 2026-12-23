@@ -18,7 +18,14 @@ export const metadata: Metadata = {
 };
 
 /** Change this whenever the text below changes. */
-const UPDATED = "2026-11-15";
+const UPDATED = "2026-12-23";
+
+/**
+ * Days after a person's first message to Zox in which an invite code still
+ * counts. The backend owns the rule (zox: CLAIM_WINDOW_DAYS in
+ * src/account/referrals.ts), so change both together.
+ */
+const INVITE_WINDOW_DAYS = 7;
 
 /** "Basic, Pro and Max", from the shared package list. */
 const packNames = CREDIT_PACKAGES.map((pack) => pack.name).reduce(
@@ -129,6 +136,25 @@ const sections: LegalSection[] = [
           <li>
             Credits work only in Zox. They cannot be used in other SAMKIEL products, moved to another account or number,
             sold, or exchanged for money. They have no cash value.
+          </li>
+        </ul>
+        <h3>Invite links</h3>
+        <p>
+          Someone counts as invited by you when they send Zox the code in your invite link within{" "}
+          {INVITE_WINDOW_DAYS} days of their first message to Zox, and have not bought credits before. A person can
+          have only one inviter. You cannot invite yourself, and two people cannot invite each other.
+        </p>
+        <ul>
+          <li>
+            When that person&rsquo;s first purchase is confirmed, they get bonus credits. If your account is in good
+            standing, so do you, once for each person you invite. We pay you for a limited number of people in any 30
+            days; the people you invite get their bonus either way. The Referrals page in your dashboard shows the
+            current amounts and that limit.
+          </li>
+          <li>Bonus credits do not expire while Zox is offered. They have no cash value and are not refundable.</li>
+          <li>
+            We may change the amounts, pause or end invites, or remove bonus credits where the purchase that earned
+            them is refunded or charged back, or where invites are abused.
           </li>
         </ul>
         <h3>What requests cost</h3>
@@ -242,8 +268,8 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          You can stop using Zox at any time. You can unlink your WhatsApp number, and you can ask us to delete your Zox
-          data as our <Link href="/privacy">Privacy Policy</Link> describes.
+          You can stop using Zox at any time. You can unlink your WhatsApp number, and you can delete your Zox data
+          yourself, in the dashboard or on WhatsApp, as our <Link href="/privacy">Privacy Policy</Link> describes.
         </p>
         <p>
           We may warn you, limit what you can do, suspend you or close your access if you break these terms or the

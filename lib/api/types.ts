@@ -13,6 +13,8 @@ export interface Identity {
   samkielId: string;
   name?: string;
   email: string;
+  /** The SAMKIEL ID username, which is also the person's invite code. Null until they choose one. */
+  username?: string | null;
 }
 
 export interface Account {
@@ -80,6 +82,24 @@ export interface UsageSeries {
   tz: string;
   daily: UsageDay[];
   byTool: UsageToolTotal[];
+  /** Each day's total for each tool used on it. Missing from a backend older than this field. */
+  dailyByTool?: (UsageDay & Pick<UsageToolTotal, "action_type">)[];
+  /**
+   * The same number of days just before the period, the last one stopped at
+   * the time of day it is now. `comparable` is false when the account was
+   * not there for all of them. Missing from a backend older than this field.
+   */
+  previous?: { daily: Pick<UsageDay, "date" | "credits">[]; comparable: boolean };
+}
+
+/** GET /api/account/usage/times: when requests were made, over the last `days` days whatever the period is. */
+export interface UsageTimes {
+  days: number;
+  tz: string;
+  /** Days with at least one request. */
+  activeDays: number;
+  /** Requests by weekday (1 is Monday, 7 is Sunday) and hour (0 to 23), in the visitor's time zone. Empty hours are left out. */
+  cells: { weekday: number; hour: number; requests: number }[];
 }
 
 /** The periods the backend offers. Usage defaults to 14 days and also offers 7, 30 and 90. */
@@ -116,10 +136,19 @@ export interface Transaction {
   created_at: string;
 }
 
+/**
+ * How many days a payment provider's own notice of a payment is kept whole
+ * before the backend cuts it down to the payment details. Null when it is
+ * never cut down (the backend's retention job is off). Missing from a
+ * backend older than this field.
+ */
+type PaymentNoticeDays = number | null;
+
 export interface UnlinkedSnapshot {
   identity: Identity;
   linked: false;
   account: null;
+  paymentNoticeDays?: PaymentNoticeDays;
 }
 
 export interface LinkedSnapshot {
@@ -132,6 +161,7 @@ export interface LinkedSnapshot {
   recent: Activity[];
   /** Newest 20 purchases. The backend does not page further. */
   transactions: Transaction[];
+  paymentNoticeDays?: PaymentNoticeDays;
 }
 
 export type Snapshot = UnlinkedSnapshot | LinkedSnapshot;
@@ -177,4 +207,100 @@ export interface CheckoutResult {
 
 export interface TransactionLookup {
   transaction: Transaction;
+}
+
+// ---------------------------------------------------------------------------
+// Referrals, Help and Privacy & data
+// ---------------------------------------------------------------------------
+
+/** One friend who joined on the person's invite. Dates only: the backend never says who. */
+export interface ReferralFriend {
+  /** ISO 8601, UTC. */
+  joinedAt: string;
+  /** When their first top-up paid out, or null while it is still to come. */
+  rewardedAt: string | null;
+  /** Credits the person earned from this friend; 0 or null when nothing was paid. */
+  rewardCredits: number | null;
+}
+
+/** GET /api/account/referrals. */
+export interface ReferralSummary {
+  /** False while invites are switched off: there is no link then. */
+  enabled: boolean;
+  /** The SAMKIEL ID username the link carries, or null when the person has none yet. */
+  username: string | null;
+  /** The invite link, ready to share, or null (no username, or invites are off). */
+  link: string | null;
+  /** Credits a friend gets with their first top-up. */
+  friendBonus: number;
+  /** Credits the person gets at the same moment. */
+  rewardCredits: number;
+  /** Days after a friend's first message to Zox in which they can still add the code. */
+  claimWindowDays: number;
+  /** The most friends the person is paid for in any 30 days. 0 means no limit. */
+  rewardLimit: number;
+  /** How many friends the person was paid for in the last 30 days. */
+  rewardedLast30Days: number;
+  joined: number;
+  rewarded: number;
+  creditsEarned: number;
+  /** Newest 20, newest first. */
+  recent: ReferralFriend[];
+  /** Set when the person joined on someone's invite: their bonus, or null while their first top-up is still to come. */
+  invited: { bonus: number | null } | null;
+}
+
+export type SupportTopic = "refund" | "dispute" | "problem" | "other";
+
+/** One help request, as the Help page lists it. What the person wrote is not sent back. */
+export interface SupportRequest {
+  id: string;
+  topic: SupportTopic;
+  status: "open" | "closed" | (string & {});
+  /** The purchase it is about, if any. */
+  transactionId: string | null;
+  /** ISO 8601, UTC. */
+  createdAt: string;
+}
+
+/** POST /api/account/support. The message is 10 to 2,000 characters. */
+export interface SupportRequestInput {
+  topic: SupportTopic;
+  message: string;
+  transactionId?: string;
+}
+
+/**
+ * GET /api/account/export: what Zox holds, without the chat history. Its
+ * sections are the backend's to define; the dashboard only saves them.
+ */
+export interface DataExport {
+  exportedAt: string;
+  linked: boolean;
+  /** How many rows the two long lists have; the lists themselves arrive in pages. */
+  messageCount: number;
+  usageCount: number;
+  [section: string]: unknown;
+}
+
+export interface ExportMessage {
+  role: string;
+  content: string;
+  created_at: string;
+}
+
+export interface ExportUsage {
+  action_type: string;
+  tokens_used: number;
+  credits_charged: number;
+  created_at: string;
+}
+
+/**
+ * GET /api/account/export/messages and /export/usage: one page of a list,
+ * newest first. `next` asks for the page after it; null means that was the last.
+ */
+export interface ExportPage<Row> {
+  rows: Row[];
+  next: string | null;
 }

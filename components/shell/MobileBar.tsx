@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/ui/Logo";
-import { NAV_ICON_SIZE, NAV_ITEMS, SETTINGS_ITEM, isActive } from "./nav";
+import { FOOT_ITEMS, NAV_ICON_SIZE, NAV_ITEMS, isActive } from "./nav";
 import { NavRow } from "./NavRow";
 import { SignOutButton } from "./SignOutButton";
 import { ThemeToggle } from "./ThemeToggle";
@@ -78,7 +78,7 @@ export function MobileBar() {
 
           <nav aria-label="Main" className="flex flex-col gap-1 pt-2">
             <ul role="list" className="flex flex-col gap-1">
-              {[...NAV_ITEMS, SETTINGS_ITEM].map((item) => (
+              {[...NAV_ITEMS, ...FOOT_ITEMS].map((item) => (
                 <li key={item.href}>
                   <NavRow item={item} active={isActive(pathname, item.href)} place="sheet" onNavigate={hide} />
                 </li>

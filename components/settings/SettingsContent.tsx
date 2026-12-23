@@ -8,20 +8,23 @@ import { useAccount } from "@/hooks/useAccount";
 import { cn } from "@/lib/cn";
 import { IdentityRows, IdentityRowsSkeleton } from "./IdentityRows";
 import { PlanRows, PlanRowsSkeleton } from "./PlanRows";
+import { PrivacyRow } from "./PrivacyRow";
 import { SignOutRow } from "./SignOutRow";
 import { WhatsAppRows, WhatsAppRowsSkeleton } from "./WhatsAppRows";
 
 const blocks = "flex flex-col gap-12 lg:gap-16";
 
 /**
- * The page's one column. Sign out closes it whatever sits above, and
- * because it is rendered here once, a sign-out in progress carries on
- * when the sections above it change.
+ * The page's one column. The way to Privacy & data, then Sign out, close it
+ * whatever sits above: neither needs account data. Because they are
+ * rendered here once, a sign-out in progress carries on when the sections
+ * above it change.
  */
 function Column({ children }: { children?: ReactNode }) {
   return (
     <div className={cn("max-w-160", blocks)}>
       {children}
+      <PrivacyRow />
       <SignOutRow />
     </div>
   );
@@ -29,8 +32,10 @@ function Column({ children }: { children?: ReactNode }) {
 
 /**
  * Settings, one column (DESIGN.md, "Dashboard shell"): Profile, WhatsApp,
- * Plan, then Sign out. There is no Notifications section: Zox sends none
- * yet, and the page shows nothing the product cannot do. In each state:
+ * Plan, then the way to Privacy & data (its own page, where a person
+ * downloads or deletes what Zox holds) and Sign out. There is no
+ * Notifications section: Zox sends none yet, and the page shows nothing
+ * the product cannot do. In each state:
  * - loading: skeleton sections laid out like the linked page
  * - failed: one line saying so, with a retry
  * - not linked: the profile, then the WhatsApp link flow in WhatsApp's
@@ -38,7 +43,7 @@ function Column({ children }: { children?: ReactNode }) {
  * - linked: profile, number, plan. When the link lands during this visit,
  *   one line above them confirms it
  * A closed account (403) renders none of these; the shell already says why.
- * Sign out follows in every state, that one included.
+ * Privacy & data and Sign out follow in every state, that one included.
  * The details shown are read-only. The one change made here is unlinking
  * the WhatsApp number, after which the link flow takes its place.
  */

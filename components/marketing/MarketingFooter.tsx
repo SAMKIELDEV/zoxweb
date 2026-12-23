@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { INSTAGRAM_URL, WHATSAPP_URL, X_URL } from "@/lib/site";
 import { InstagramIcon, WhatsAppIcon, XIcon } from "./BrandIcons";
 import { FOOTER_COLUMNS, FOOTER_DISCLAIMER, FOOTER_LEGAL_LINE, FOOTER_TAGLINE } from "./content";
+import { FooterChatLink } from "./FooterChatLink";
 import { HideWhenSignedIn } from "./HideWhenSignedIn";
 import { Reveal } from "./Reveal";
 import { container } from "./Section";
@@ -14,17 +15,24 @@ interface SocialLink {
   label: string;
   href: string;
   icon: ReactNode;
+  /** The chat with Zox. On the invite page it has to carry the invite, so it is drawn by FooterChatLink. */
+  chat?: boolean;
 }
 
 /** Only the accounts that exist (brief 09): one with no address is left out. */
 function socialLinks(): SocialLink[] {
-  const all: { label: string; href: string | null; icon: ReactNode }[] = [
+  const all: (Omit<SocialLink, "href"> & { href: string | null })[] = [
     { label: "Zox on X", href: X_URL, icon: <XIcon /> },
     { label: "Zox on Instagram", href: INSTAGRAM_URL, icon: <InstagramIcon /> },
-    { label: "Chat with Zox on WhatsApp", href: WHATSAPP_URL, icon: <WhatsAppIcon size={14} /> },
+    { label: "Chat with Zox on WhatsApp", href: WHATSAPP_URL, icon: <WhatsAppIcon size={14} />, chat: true },
   ];
   return all.flatMap((link) => (link.href ? [{ ...link, href: link.href }] : []));
 }
+
+/** The round chip a social link sits in: 44px on phones, the smallest size for a thumb, and 36px from 768px. */
+const chipClass =
+  "flex size-11 items-center justify-center rounded-full border border-night-line text-on-night-2 " +
+  "transition-colors duration-(--dur-fast) ease-zox hover:text-on-night md:size-9";
 
 const linkClass =
   "inline-flex min-h-11 items-center text-sm text-on-night-2 transition-colors duration-(--dur-fast) ease-zox " +
@@ -52,15 +60,15 @@ export function MarketingFooter() {
               <ul role="list" className="flex items-center gap-2">
                 {socials.map((link) => (
                   <li key={link.label}>
-                    <a
-                      href={link.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={link.label}
-                      className="flex size-11 items-center justify-center rounded-full border border-night-line text-on-night-2 transition-colors duration-(--dur-fast) ease-zox hover:text-on-night md:size-9"
-                    >
-                      {link.icon}
-                    </a>
+                    {link.chat ? (
+                      <FooterChatLink href={link.href} label={link.label} className={chipClass}>
+                        {link.icon}
+                      </FooterChatLink>
+                    ) : (
+                      <a href={link.href} target="_blank" rel="noreferrer" aria-label={link.label} className={chipClass}>
+                        {link.icon}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

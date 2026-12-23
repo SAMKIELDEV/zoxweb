@@ -3,6 +3,7 @@
  * travel only as SAMKIEL ID's httpOnly cookies; no token reaches this code.
  */
 
+import { DASHBOARD_HEADER, DASHBOARD_HEADER_VALUE } from "@/lib/accountRoutes";
 import { loginUrl } from "@/lib/paths";
 import { renewSession } from "./renew";
 
@@ -45,7 +46,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const send = () =>
     fetch(path, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      // Every call says it comes from the dashboard's own script, which a
+      // page on another site cannot do. The server refuses the data export
+      // without it (needsDashboardHeader in lib/accountRoutes.ts).
+      headers: { [DASHBOARD_HEADER]: DASHBOARD_HEADER_VALUE, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
     });

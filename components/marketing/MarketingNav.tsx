@@ -7,10 +7,12 @@ import { ICON_STROKE } from "@/components/shell/nav";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { INVITE_CHAT_LINK } from "@/lib/invite";
 import { START_CHAT } from "@/lib/site";
 import { NAV_BUTTON, NAV_LINKS, NAV_SIGNED_IN } from "./content";
 import { NAV_Z_WIDTH, NavLogo } from "./NavLogo";
 import { container } from "./Section";
+import { useInviteChat } from "./useInviteChat";
 import { useSignedIn } from "./useSignedIn";
 
 /**
@@ -84,6 +86,11 @@ export function MarketingNav() {
   // Signed in: "Dashboard" where "Sign in" would be.
   const signedIn = useSignedIn();
   const links = signedIn ? NAV_LINKS.map((link) => (link.href === "/login" ? NAV_SIGNED_IN : link)) : NAV_LINKS;
+  // On the invite page both chat buttons carry the invite code, as the page's
+  // own button does. INVITE_CHAT_LINK marks them for the page's inline
+  // script, which puts the code on them before React starts.
+  const invite = useInviteChat();
+  const chat = invite.chatLink ? ({ href: invite.chatLink, external: true } as const) : START_CHAT;
 
   // Where the pill goes, from the row's width and the cluster's.
   const measure = useCallback(() => {
@@ -247,8 +254,9 @@ export function MarketingNav() {
                 </ul>
                 <ThemeToggle tone="tinted" />
                 <ButtonLink
-                  href={START_CHAT.href}
-                  external={START_CHAT.external}
+                  {...INVITE_CHAT_LINK}
+                  href={chat.href}
+                  external={chat.external}
                   variant="primary"
                   size="sm"
                   shape="pill"
@@ -289,8 +297,9 @@ export function MarketingNav() {
                 ))}
               </ul>
               <ButtonLink
-                href={START_CHAT.href}
-                external={START_CHAT.external}
+                {...INVITE_CHAT_LINK}
+                href={chat.href}
+                external={chat.external}
                 variant="primary"
                 shape="pill"
                 className="w-full"
