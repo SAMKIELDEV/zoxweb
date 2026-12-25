@@ -15,7 +15,7 @@ import { sumDays } from "@/lib/usage";
 import { usageColumns, usagePace } from "@/lib/usageCharts";
 import { ActivityList, ActivityListSkeleton } from "./ActivityList";
 import { BusyTimes, BusyTimesSkeleton } from "./BusyTimes";
-import { PeriodToggle, USAGE_PERIODS } from "./PeriodToggle";
+import { PeriodToggle } from "./PeriodToggle";
 import { UsageColumns, UsageColumnsSkeleton } from "./UsageColumns";
 import { UsageFigures, UsageFiguresSkeleton } from "./UsageFigures";
 import { UsagePace, UsagePaceSkeleton } from "./UsagePace";
@@ -34,7 +34,7 @@ const steadyPair = cn(chartPair, "border-t border-line pt-12 lg:pt-16");
 /** One line in place of the charts. The hairline of the part below closes it, so it has none of its own there. */
 const periodNotice = "border-t border-line";
 
-const periodLabel = (days: number): string => USAGE_PERIODS.find((item) => item.days === days)?.label ?? `${days} days`;
+const periodLabel = (days: number): string => `${days} days`;
 
 /**
  * Usage, in each of its states:

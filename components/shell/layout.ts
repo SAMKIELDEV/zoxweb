@@ -14,5 +14,15 @@ export const pageBlocks = "flex max-w-180 flex-col gap-12 lg:gap-16 xl:max-w-non
 /** The main column with an 18rem side column from 1280px; one column below. */
 export const pageColumns = "grid max-w-180 gap-12 lg:gap-16 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_18rem]";
 
+/**
+ * Billing's form and the Purchase page: what is chosen or followed, then
+ * the order or its details, in an 18rem column from 1280px. The same on
+ * both, so the wallet's bar is as wide on one as on the other. Not a grid
+ * below that: the order sticks to the foot of the screen on phones, and a
+ * grid would hold it in its own row.
+ */
+export const payColumns =
+  "flex max-w-180 flex-col gap-8 xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start xl:gap-14";
+
 /** The main column's own stack, when it holds more than one block. */
 export const mainColumn = "flex min-w-0 flex-col gap-12 lg:gap-16";

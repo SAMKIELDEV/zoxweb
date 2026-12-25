@@ -50,6 +50,19 @@ export function sumUsage(usage: UsageCount[]): UsageSums {
   return { credits, requests };
 }
 
+/** With fewer requests than this, an average says little about the next one. */
+const ENOUGH_REQUESTS = 5;
+
+/**
+ * How many more requests a number of credits pays for, going by what this
+ * person's own have cost so far. Null when there is too little to go by.
+ */
+export function requestsLike(credits: number, usage: UsageCount[]): number | null {
+  const used = sumUsage(usage);
+  if (used.requests < ENOUGH_REQUESTS || used.credits === 0) return null;
+  return Math.floor((credits * used.requests) / used.credits) || null;
+}
+
 /**
  * The rows of the breakdown. Types the dashboard has no name for are merged
  * into one "Other" row. Rows are ordered by credits used (most first), then

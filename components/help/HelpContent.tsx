@@ -4,6 +4,7 @@ import { mainColumn, pageColumns } from "@/components/shell/layout";
 import { LoadingRegion } from "@/components/ui/Skeleton";
 import { useAccount } from "@/hooks/useAccount";
 import { useSupportRequests } from "@/hooks/useSupportRequests";
+import { HELP_FORM_ID } from "@/lib/paths";
 import { ContactRows } from "./ContactRows";
 import { HelpFaqs } from "./HelpFaqs";
 import { SupportForm, SupportFormSkeleton } from "./SupportForm";
@@ -48,7 +49,7 @@ export function HelpContent() {
       <div className={mainColumn}>
         <HelpFaqs canSend={!closed} />
         {closed ? null : (
-          <section aria-labelledby="help-send-heading">
+          <section id={HELP_FORM_ID} aria-labelledby="help-send-heading" className="scroll-mt-6">
             <h2 id="help-send-heading" className="mb-6 text-lg font-semibold text-ink">
               Send a request
             </h2>
