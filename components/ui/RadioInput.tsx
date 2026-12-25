@@ -15,10 +15,12 @@ export function RadioInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, "t
       <span
         aria-hidden="true"
         className={
-          "relative size-5 shrink-0 rounded-full border border-track transition-colors duration-(--dur-fast) ease-zox " +
+          "relative size-5 shrink-0 rounded-full border border-ink-3 transition-colors duration-(--dur-fast) ease-zox " +
           "after:absolute after:inset-1 after:rounded-full after:bg-accent-strong after:opacity-0 " +
           "after:transition-opacity after:duration-(--dur-fast) " +
-          "peer-checked:border-accent-strong peer-checked:after:opacity-100 peer-disabled:opacity-40"
+          "peer-checked:border-accent-strong peer-checked:after:opacity-100 peer-disabled:opacity-40 " +
+          // High contrast mode drops fills, and with it the dot that marks the choice.
+          "after:forced-color-adjust-none forced-colors:after:bg-[CanvasText]"
         }
       />
     </>
