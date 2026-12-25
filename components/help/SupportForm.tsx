@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type RefObject, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { RadioInput, radioLabelFocus } from "@/components/ui/RadioInput";
@@ -75,10 +76,14 @@ function replyEmail(account: Snapshot | undefined): string | null {
   return email?.trim() || null;
 }
 
-/** The purchases the form offers: the newest few of a linked account, none otherwise. */
-function recentPurchases(account: Snapshot | undefined): Transaction[] {
-  return account?.linked ? account.transactions.slice(0, PURCHASE_CHOICES) : [];
+/** The purchases the form offers: the newest few of a linked account, and the one the person came here about. None otherwise. */
+function offeredPurchases(account: Snapshot | undefined, askedAbout: string | null): Transaction[] {
+  if (!account?.linked) return [];
+  return account.transactions.filter((item, place) => place < PURCHASE_CHOICES || item.id === askedAbout);
 }
+
+/** The topic a link to this form chose, if it is one of ours. */
+const topicFrom = (value: string | null): SupportTopic | null => SUPPORT_TOPICS.find((topic) => topic.value === value)?.value ?? null;
 
 /**
  * Scrolls so `element` starts at the top of the window, clear of the bar the
@@ -183,6 +188,11 @@ interface SupportFormProps {
  * account only adds the purchases to choose from and the email a reply goes
  * to.
  *
+ * A link can open it with the topic and the purchase already chosen: the
+ * Purchase page does ("Ask about this purchase", askAboutPurchasePath in
+ * lib/paths.ts). Both are only a first choice, checked against what the form
+ * offers.
+ *
  * States:
  * - ready: nothing is marked until the first press of Send
  * - stopped by a check: each problem is written at its own control, focus
@@ -208,9 +218,11 @@ export function SupportForm({
   onSent,
   onAnswerLost,
 }: SupportFormProps) {
-  const [topic, setTopic] = useState<SupportTopic | null>(null);
+  const link = useSearchParams();
+  const askedAbout = link.get("purchase");
+  const [topic, setTopic] = useState<SupportTopic | null>(() => topicFrom(link.get("topic")));
   /** The chosen purchase's id. Empty means "Not about one purchase". */
-  const [purchaseId, setPurchaseId] = useState("");
+  const [purchaseId, setPurchaseId] = useState(askedAbout ?? "");
   const [message, setMessage] = useState("");
   /** True once a press of Send has been stopped by the checks. Until then nothing is marked as wrong. */
   const [checked, setChecked] = useState(false);
@@ -232,7 +244,7 @@ export function SupportForm({
 
   const text = message.trim();
   const aboutPurchase = topic !== null && PURCHASE_TOPICS.includes(topic);
-  const purchases = recentPurchases(account);
+  const purchases = offeredPurchases(account, askedAbout);
   // Only a purchase that is on offer right now is ever sent.
   const purchase = aboutPurchase ? (purchases.find((item) => item.id === purchaseId) ?? null) : null;
   const hasOlderPurchases = account?.linked === true && account.transactions.length > purchases.length;

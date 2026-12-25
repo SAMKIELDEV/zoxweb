@@ -15,7 +15,7 @@ These files are the source of truth for the landing page's words. The build read
 ## Open items before this goes into the build
 1. Replace the sample exchange in 02-hero.md with a real, trimmed Zox conversation.
 2. Confirm what 467+ measures (people who have used Zox or SAMKIEL BOT, or active people) and make the label match. Update it by hand, or wire it to a real count, on launch day.
-3. Confirm "around 15 chats a day" for the Free allowance against real usage.
+3. Done December 23, 2026: the Free allowance is around 6 chats a day, measured on real usage (`lib/costs.ts`).
 4. The FAQ answers on data and refunds must match the Privacy and Refunds pages once they are written.
 5. Run the Humanizer pass over everything after you edit.
 6. Prices are never typed into copy. They come from the shared constants and the IP-based currency logic.

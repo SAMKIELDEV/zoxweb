@@ -1,7 +1,11 @@
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/States";
+import { Swap } from "@/components/ui/Swap";
 import type { Transaction } from "@/lib/api/types";
+import { cn } from "@/lib/cn";
 import { creditCount, formatWhen, isoTimestamp } from "@/lib/format";
 import { paymentStatusPath } from "@/lib/paths";
 import { purchaseAmount } from "@/lib/purchases";
@@ -10,14 +14,24 @@ import { StatusMark } from "./StatusMark";
 /** The backend returns at most this many purchases and has no further pages. */
 const BACKEND_LIMIT = 20;
 
+/** One line from 768px. On phones two on each side, with the arrow beside both. */
+const row =
+  "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 px-2 py-3.5 " +
+  "md:grid-cols-[minmax(0,1fr)_auto_7rem_7rem_auto] md:gap-x-4";
+const when = "text-sm tabular-nums text-ink-2 max-md:col-start-1 max-md:row-start-2";
+const amount = "text-right text-sm tabular-nums text-ink max-md:col-start-2 max-md:row-start-1";
+const status = "max-md:col-start-2 max-md:row-start-2 max-md:justify-self-end";
+const arrow = "max-md:col-start-3 max-md:row-span-2 max-md:row-start-1";
+
 /**
- * Past purchases, newest first. Each row opens that purchase's status
- * page. Status is always written as a word, with its color as a dot beside it.
+ * Past purchases, newest first. Each row opens that purchase's own page.
+ * Status is always written as a word, with its color as a dot beside it.
  */
-export function TransactionList({ transactions }: { transactions: Transaction[] }) {
+export function TransactionList({ transactions, now }: { transactions: Transaction[]; now: Date }) {
+  const router = useRouter();
   return (
     <section aria-labelledby="purchases-heading">
-      <h2 id="purchases-heading" className="mb-4 text-lg font-semibold text-ink">
+      <h2 id="purchases-heading" className="mb-3.5 text-lg font-semibold text-ink">
         Purchases
       </h2>
       {transactions.length === 0 ? (
@@ -26,25 +40,36 @@ export function TransactionList({ transactions }: { transactions: Transaction[] 
         <>
           {/* role="list": Safari drops list semantics from a list with no markers. */}
           <ul role="list" className="divide-y divide-line border-y border-line">
-            {transactions.map((transaction) => (
-              <li key={transaction.id}>
-                <Link
-                  href={paymentStatusPath(transaction.id)}
-                  className="flex items-baseline justify-between gap-4 px-3 py-4 transition-colors duration-(--dur-fast) ease-zox hover:bg-wash"
-                >
-                  <span className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-4">
+            {transactions.map((transaction) => {
+              const page = paymentStatusPath(transaction.id);
+              // All twenty pages would be a lot to load ahead. One starts to load when it is pointed at, touched or reached with Tab.
+              const loadAhead = () => router.prefetch(page);
+              return (
+                <li key={transaction.id}>
+                  <Link
+                    href={page}
+                    prefetch={false}
+                    onPointerEnter={loadAhead}
+                    onFocus={loadAhead}
+                    className={cn(row, "group transition-colors duration-(--dur-fast) ease-zox hover:bg-wash")}
+                  >
                     <span className="text-base text-ink">{creditCount(transaction.credits_added)}</span>
-                    <time dateTime={isoTimestamp(transaction.created_at)} className="text-sm tabular-nums text-ink-2">
-                      {formatWhen(transaction.created_at)}
+                    <time dateTime={isoTimestamp(transaction.created_at)} className={when}>
+                      {formatWhen(transaction.created_at, now)}
                     </time>
-                  </span>
-                  <span className="flex shrink-0 flex-col items-end gap-1 md:flex-row md:items-baseline md:gap-4">
-                    <span className="text-sm tabular-nums text-ink md:w-28 md:text-right">{purchaseAmount(transaction)}</span>
-                    <StatusMark status={transaction.status} className="md:w-32 md:justify-end" />
-                  </span>
-                </Link>
-              </li>
-            ))}
+                    <span className={amount}>{purchaseAmount(transaction)}</span>
+                    <Swap on={transaction.status} className={status}>
+                      <StatusMark status={transaction.status} />
+                    </Swap>
+                    <ArrowRight
+                      aria-hidden="true"
+                      size={16}
+                      className={cn(arrow, "text-ink-3 transition-transform duration-(--dur-fast) ease-zox group-hover:translate-x-0.5")}
+                    />
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
           {transactions.length >= BACKEND_LIMIT ? (
             <p className="mt-3 text-sm text-ink-2">Showing your {BACKEND_LIMIT} most recent purchases.</p>
@@ -55,26 +80,22 @@ export function TransactionList({ transactions }: { transactions: Transaction[] 
   );
 }
 
+/** Loading placeholder, laid out like the real rows, so each is the same height at every width. */
 export function TransactionListSkeleton() {
   return (
     <div aria-hidden="true">
-      <Skeleton className="mb-4 h-7 w-32" />
-      <ul className="divide-y divide-line border-y border-line">
-        {[0, 1, 2, 3].map((index) => (
-          // Laid out like a real row, so it is the same height at every width:
-          // two lines each side on phones, one line from md.
-          <li key={index} className="flex items-center justify-between gap-4 px-3 py-4">
-            <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:justify-between md:gap-4">
-              <Skeleton className="h-lh w-24 text-base" />
-              <Skeleton className="h-lh w-28 text-sm" />
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-1 md:flex-row md:items-center md:gap-4">
-              <Skeleton className="h-lh w-20 text-sm" />
-              <Skeleton className="h-lh w-16 text-sm md:w-32" />
-            </div>
-          </li>
+      <Skeleton className="mb-3.5 h-lh w-28 text-lg" />
+      <div className="divide-y divide-line border-y border-line">
+        {[0, 1, 2].map((index) => (
+          <div key={index} className={row}>
+            <Skeleton className="h-lh w-24 text-base" />
+            <Skeleton className={cn(when, "h-lh w-28")} />
+            <Skeleton className={cn(amount, "h-lh w-20 justify-self-end")} />
+            <Skeleton className={cn(status, "h-lh w-16 text-sm")} />
+            <span className={cn(arrow, "size-4")} />
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

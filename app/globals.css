@@ -37,12 +37,12 @@
   --color-wash: #eee7dd; /* hover and selected fills, skeletons, bar tracks */
   --color-line: #e4d9ce; /* borders */
   --color-line-soft: #ede3d8; /* hairlines inside a surface */
-  --color-track: #c8bfb5; /* control outlines: radio marks, input hover */
+  --color-track: #c8bfb5; /* input hover, and a mark with nothing to say */
 
   /* Text */
   --color-ink: #2a2420;
   --color-ink-2: #5e544b; /* secondary text, passes AA */
-  --color-ink-3: #8a7f73; /* hints only, never essential text */
+  --color-ink-3: #8a7f73; /* hints, and the outline of a radio; never essential text */
 
   /* Brand */
   --color-accent: #c4703f; /* terracotta: marks, rings, large numbers */
@@ -625,21 +625,22 @@
   ::view-transition-new(root) {
     animation: none;
   }
-  /* The 14 days of columns between Home and Usage (ColumnStack.tsx): the
-     same columns on both, so they stretch from one plot to the other. */
-  ::view-transition-group(.columns-travel) {
+  /* The same thing on two pages, so it stretches from one place to the
+     other: the 14 days of columns on Home and Usage (ColumnStack.tsx), and
+     the wallet's bar on Billing and Purchase (WalletBar.tsx). */
+  ::view-transition-group(.page-travel) {
     animation-duration: var(--dur-slow);
     animation-timing-function: var(--ease-zox);
   }
-  ::view-transition-old(.columns-travel),
-  ::view-transition-new(.columns-travel) {
+  ::view-transition-old(.page-travel),
+  ::view-transition-new(.page-travel) {
     height: 100%;
     object-fit: fill;
     animation-duration: var(--dur-base);
   }
-  /* Going to a part of the page where the other plot is out of sight, the
-     columns have nowhere to travel to. They go at once with their page. */
-  ::view-transition-old(.columns-travel):only-child {
+  /* When its place on the other page is out of sight it has nowhere to
+     travel to. It goes at once with its page. */
+  ::view-transition-old(.page-travel):only-child {
     display: none;
   }
   /* The theme opens out from its button (lib/theme.ts), over the old one.
@@ -669,8 +670,10 @@
   }
 
   /* The Usage charts draw in once, on first load: the columns grow from
-     the baseline, the ring and the lines uncover from their start. Used
-     with motion-safe:, so with reduced motion they are simply there. */
+     the baseline, the ring and the lines uncover from their start. So do the
+     outline on the wallet's bar and the ink that fills it
+     (components/billing/WalletBar.tsx). Used with motion-safe:, so with
+     reduced motion they are simply there. */
   @keyframes zox-rise {
     from {
       transform: scaleY(0);

@@ -110,7 +110,7 @@ export function UsageColumns({ columns, days, shown, drawing }: { columns: Usage
               <span className="absolute right-full mr-2 -translate-y-1/2 text-xs tabular-nums text-ink-2">{formatCount(value)}</span>
             </div>
           ))}
-          <ViewTransition name={travel.name} default="none" share="columns-travel">
+          <ViewTransition name={travel.name} default="none" share="page-travel">
             <div
               {...scrub}
               aria-label={title}

@@ -93,7 +93,7 @@ function Columns({ series }: { series: UsageSeries }) {
       <div role="img" aria-label={spoken.trim()} className="mt-6">
         <div className="relative h-44">
           <div className="absolute inset-x-0 bottom-0 border-t border-line" />
-          <ViewTransition name={travel.name} default="none" share="columns-travel">
+          <ViewTransition name={travel.name} default="none" share="page-travel">
             <div className="absolute inset-0 flex items-end">
               {columns.map((column, position) => (
                 <div key={column.from} className="flex h-full flex-1 items-end justify-center">

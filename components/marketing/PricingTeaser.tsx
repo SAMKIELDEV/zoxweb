@@ -1,16 +1,12 @@
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { CREDIT_COSTS } from "@/lib/costs";
-import { FREE_DAILY_CREDITS } from "@/lib/pricing";
+import { CREDIT_COSTS, FREE_CHATS_A_DAY } from "@/lib/costs";
 import { PRICING_TEASER } from "./content";
 import { PriceRows } from "./PriceRows";
 import { Reveal } from "./Reveal";
 import { SectionTitle, container } from "./Section";
 
-/** What a plain chat costs at least, in credits (lib/costs.ts: "From 1 credit"). */
-const CHAT_CREDITS = 1;
-
-/** The tool costs strip: the five everyday tools, their cost read from lib/costs.ts. */
+/** The tool costs strip: the five everyday tools, their cost read from lib/costs.ts ("Usually 2 or 3 credits" is shown as "2–3"). */
 const STRIP: { label: string; from: string }[] = [
   { label: "Chat", from: "Chat" },
   { label: "Search", from: "Web search" },
@@ -19,7 +15,7 @@ const STRIP: { label: string; from: string }[] = [
   { label: "YouTube", from: "YouTube summary" },
 ];
 const TOOL_COSTS = STRIP.flatMap(({ label, from }) => {
-  const credits = CREDIT_COSTS.find((cost) => cost.label === from)?.cost.match(/\d+/)?.[0];
+  const credits = CREDIT_COSTS.find((cost) => cost.label === from)?.cost.match(/\d+/g)?.join("–");
   return credits ? [{ label, credits }] : [];
 });
 
@@ -31,14 +27,12 @@ const TOOL_COSTS = STRIP.flatMap(({ label, from }) => {
  * The rows reveal once with a 50ms stagger.
  */
 export function PricingTeaser() {
-  const chats = Math.floor(FREE_DAILY_CREDITS / CHAT_CREDITS);
-
   return (
     <section aria-labelledby="pricing-heading" className="border-t border-line">
       <div className={cn(container, "grid gap-12 py-20 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:py-28")}>
         <div className="max-w-130">
           <SectionTitle id="pricing-heading" lines={[PRICING_TEASER.heading]} className="mb-6" />
-          <p className="mb-4 text-lead text-ink">{PRICING_TEASER.allowance(chats)}</p>
+          <p className="mb-4 text-lead text-ink">{PRICING_TEASER.allowance(FREE_CHATS_A_DAY)}</p>
           <p className="mb-8 text-lead text-ink-2">{PRICING_TEASER.more}</p>
           <ButtonLink href="/pricing" variant="secondary" size="lg" shape="pill">
             {PRICING_TEASER.button}

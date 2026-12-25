@@ -33,6 +33,12 @@ export const TRANSACTION_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 export const paymentStatusPath = (id: string) => `/dashboard/billing/payment/${encodeURIComponent(id)}`;
 
+/** Where the request form starts on Help. */
+export const HELP_FORM_ID = "send-a-request";
+
+/** The request form on Help, with "Payment problem" and this purchase already chosen (components/help/SupportForm.tsx reads it). */
+export const askAboutPurchasePath = (id: string) => `/dashboard/help?topic=dispute&purchase=${encodeURIComponent(id)}#${HELP_FORM_ID}`;
+
 /**
  * The SAMKIEL ID account site: where people sign in, and where names,
  * emails and passwords are managed. NEXT_PUBLIC_SAMKIEL_ACCOUNTS_URL

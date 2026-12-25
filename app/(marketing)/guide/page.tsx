@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, type LegalSection } from "@/components/marketing/LegalPage";
-import { CREDIT_COSTS } from "@/lib/costs";
+import { CREDIT_COSTS, FREE_CHATS_A_DAY } from "@/lib/costs";
 import { FREE_DAILY_CREDITS } from "@/lib/pricing";
 import { OPEN_GRAPH_IMAGE, SITE_NAME, TWITTER_IMAGE, WHATSAPP_URL } from "@/lib/site";
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 /** Change this whenever the text below changes. */
-const UPDATED = "2026-11-15";
+const UPDATED = "2026-12-23";
 
 /**
  * Limits Zox applies, mirrored from the backend (PDF_PAGE_LIMIT in
@@ -54,7 +54,7 @@ const sections: LegalSection[] = [
           There is nothing to install and no sign-up to start.
         </p>
         <p>
-          You get {FREE_DAILY_CREDITS} free credits every day, enough for a good number of short chats. They refill
+          You get {FREE_DAILY_CREDITS} free credits every day, enough for around {FREE_CHATS_A_DAY} chats. They refill
           every 24 hours.
         </p>
       </>

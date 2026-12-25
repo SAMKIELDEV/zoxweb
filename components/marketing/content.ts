@@ -127,15 +127,17 @@ export const JOBS: readonly Job[] = [
 // ---------------------------------------------------------------------------
 
 /**
- * The allowance figure is FREE_DAILY_CREDITS from lib/pricing.ts (a chat
- * costs from 1 credit), so the component fills it in; it is not typed here.
- * OPEN ITEM (brief, 00-README #3): confirm "around N chats" against real usage.
+ * The number of chats comes from lib/costs.ts (FREE_CHATS_A_DAY), checked
+ * against real usage on December 23, 2026 (brief, 00-README #3), so the
+ * component fills it in; it is not typed here. The brief's second line said
+ * PDFs and videos cost more than a plain chat. They cost about the same, so it
+ * now says what is true of bought credits.
  */
 export const PRICING_TEASER = {
   heading: "Free to start.",
   allowance: (chats: number) =>
     `Everyone gets a daily allowance, enough for around ${chats} chats a day. It resets every 24 hours.`,
-  more: "Need more? Buy credits and use them whenever. Tools like PDFs and videos cost more credits than a plain chat, because they take more work.",
+  more: "Need more? Buy credits and use them whenever. They never expire.",
   button: "See pricing",
 } as const;
 
@@ -203,7 +205,9 @@ export const CTA = {
 
 export const FOOTER_TAGLINE = "Zox gets to the point.";
 
-export const FOOTER_LEGAL_LINE = "© 2026 SAMKIEL Technologies Limited. RC 9540139.";
+/** The year is read when the page is rendered, so January does not leave last year's line up. */
+export const footerLegalLine = (year: number = new Date().getFullYear()) =>
+  `© ${year} SAMKIEL Technologies Limited. RC 9540139.`;
 
 /** Small print after the company line. Kept from the earlier footer at the owner's request. */
 export const FOOTER_DISCLAIMER = "Not affiliated with Meta Platforms, Inc.";

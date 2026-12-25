@@ -71,6 +71,25 @@ test('the delete page names the hours a deleted number\'s marker is kept at most
  assert.ok(found,'MAX_WAIT_MS not found in the backend: has the file changed shape?');
  assert.equal(GRANT_MARKER_HOURS,Number(found[1]));
 });
+test('the site and Zox itself say the same about what a chat costs',{skip},()=>{
+ const told=/a short exchange is usually (\d+) or (\d+) credits/.exec(theirSource('ai','router.ts'));
+ assert.ok(told,'the cost of a chat was not found in the backend: has the file changed shape?');
+ const costs=ours('lib','costs.ts');
+ const shown=/\{ label: "Chat", cost: "Usually (\d+) or (\d+) credits" \}/.exec(costs);
+ assert.ok(shown,'the cost of a chat was not found in lib/costs.ts: has the file changed shape?');
+ assert.deepEqual(shown.slice(1),told.slice(1));
+ const average=/\nconst CHAT_CREDITS = ([\d.]+);/.exec(costs);
+ assert.ok(average,'CHAT_CREDITS not found in lib/costs.ts: has the file changed shape?');
+ assert.ok(Number(average[1])>=Number(told[1])&&Number(average[1])<=Number(told[2]),'the average behind "around N chats a day" is outside the usual cost');
+});
+test('the Privacy Policy names every Instagram viewer the backend asks for a post',{skip},()=>{
+ const found=/export const INSTAFIX_MIRRORS: readonly string\[\] = \[([^\]]+)\];/.exec(theirSource('social','providers','instafix.ts'));
+ assert.ok(found,'INSTAFIX_MIRRORS not found in the backend: has the file changed shape?');
+ const hosts=found[1].match(/[\w-]+(?:\.[\w-]+)+/g);
+ assert.ok(hosts?.length,'no sites found in INSTAFIX_MIRRORS: has the file changed shape?');
+ const policy=ours('app','(marketing)','privacy','page.tsx');
+ for(const host of hosts)assert.ok(policy.includes(host),host+' receives post codes but is not in the policy');
+});
 test('the delete page names the days a payment provider\'s notice is kept whole',{skip},()=>{
  const found=/\n\s*PAYMENT_PAYLOAD_RETENTION_DAYS: [^\n]*\.default\((\d+)\)/.exec(theirSource('config','env.ts'));
  assert.ok(found,'PAYMENT_PAYLOAD_RETENTION_DAYS not found in the backend: has the file changed shape?');
