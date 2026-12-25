@@ -235,7 +235,7 @@ const sections: LegalSection[] = [
         <li>
           <strong>Payment records</strong>: 6 years after the payment, because accounting and tax law requires it. The
           full notice the payment provider sends us, which includes your email address, is cut down to the payment
-          details after {PAYMENT_NOTICE_DAYS} days.
+          details after {PAYMENT_NOTICE_DAYS} days, or when you delete your data, whichever comes first.
         </li>
       </ul>
     ),
@@ -270,8 +270,8 @@ const sections: LegalSection[] = [
           requests, credits (bought ones too), the names and username we hold, the record of who invited you and any
           SAMKIEL ID link. It happens straight away and cannot be undone. Payment records stay for the time the law
           requires, and our record of any change we made to your account stays under an internal ID. The full notice
-          the payment provider sent us for each payment, which can include your contact details, stays too until it is
-          cut down to the payment details after {PAYMENT_NOTICE_DAYS} days, as set out under{" "}
+          the payment provider sent us for each payment, which can include your contact details, is cut down to the
+          payment details when you delete, as set out under{" "}
           <a href="#how-long-we-keep-it">How long we keep it</a>. A scrambled marker of your number is kept for up
           to {GRANT_MARKER_HOURS} hours after you delete, so free credits don&rsquo;t restart, and then it disappears. We cannot delete
           your data while a payment started in the last 24 hours has not finished.

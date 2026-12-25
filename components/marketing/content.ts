@@ -205,7 +205,9 @@ export const CTA = {
 
 export const FOOTER_TAGLINE = "Zox gets to the point.";
 
-export const FOOTER_LEGAL_LINE = "© 2026 SAMKIEL Technologies Limited. RC 9540139.";
+/** The year is read when the page is rendered, so January does not leave last year's line up. */
+export const footerLegalLine = (year: number = new Date().getFullYear()) =>
+  `© ${year} SAMKIEL Technologies Limited. RC 9540139.`;
 
 /** Small print after the company line. Kept from the earlier footer at the owner's request. */
 export const FOOTER_DISCLAIMER = "Not affiliated with Meta Platforms, Inc.";

@@ -96,7 +96,7 @@ export function PrivacyContent() {
         ) : null}
         <DownloadData number={number} onRunningChange={setDownloading} />
       </div>
-      <DeleteData number={number} downloading={downloading} noticeDays={snapshot.paymentNoticeDays} />
+      <DeleteData number={number} downloading={downloading} />
       <Elsewhere />
     </div>
   );

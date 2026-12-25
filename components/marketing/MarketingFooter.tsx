@@ -5,7 +5,7 @@ import { WORDMARK } from "@/lib/brandWordmark";
 import { cn } from "@/lib/cn";
 import { INSTAGRAM_URL, WHATSAPP_URL, X_URL } from "@/lib/site";
 import { InstagramIcon, WhatsAppIcon, XIcon } from "./BrandIcons";
-import { FOOTER_COLUMNS, FOOTER_DISCLAIMER, FOOTER_LEGAL_LINE, FOOTER_TAGLINE } from "./content";
+import { FOOTER_COLUMNS, FOOTER_DISCLAIMER, footerLegalLine, FOOTER_TAGLINE } from "./content";
 import { FooterChatLink } from "./FooterChatLink";
 import { HideWhenSignedIn } from "./HideWhenSignedIn";
 import { Reveal } from "./Reveal";
@@ -104,7 +104,7 @@ export function MarketingFooter() {
         </div>
 
         <p className="relative mt-12 flex flex-col gap-1 border-t border-night-line pt-6 text-note text-on-night-2 sm:flex-row sm:flex-wrap sm:gap-x-3">
-          <span>{FOOTER_LEGAL_LINE}</span>
+          <span>{footerLegalLine()}</span>
           <small className="text-xs">{FOOTER_DISCLAIMER}</small>
         </p>
 

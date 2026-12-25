@@ -8,8 +8,7 @@ import { ACCOUNT_KEY, deleteData, getAccount } from "@/lib/api/account";
 import { isApiError } from "@/lib/api/client";
 import type { Snapshot } from "@/lib/api/types";
 import { attemptDelete, type DeleteFailure } from "@/lib/deleteAttempt";
-import { formatCount } from "@/lib/format";
-import { GRANT_MARKER_HOURS, LINK_SETTLE_HOURS, PAYMENT_NOTICE_DAYS, PENDING_PAYMENT_HOURS } from "@/lib/privacy";
+import { GRANT_MARKER_HOURS, LINK_SETTLE_HOURS, PENDING_PAYMENT_HOURS } from "@/lib/privacy";
 import { ActionSection, ActionSectionSkeleton, Whose, actionRow, actionWords, linkedNumber } from "./ActionSection";
 
 const HEADING_ID = "delete-data-heading";
@@ -24,28 +23,22 @@ const WRONG_WORD = `Type ${CONFIRM_WORD} in capitals to confirm.`;
 
 /**
  * What goes and what stays (zox: docs/data-deletion.md). The purchase
- * records stay, and so do the payment providers' notices of them, which
- * can hold contact details until the backend cuts them down. `noticeDays`
- * is the backend's own number of days for that, sent with the account:
- * null means it never cuts them down, so the sentence stops at "stays
- * too". A backend that does not send it yet gets the default
- * (PAYMENT_NOTICE_DAYS in lib/privacy.ts). The team's own record of what it
- * changed on the account stays, and a scrambled marker of the number does
- * for a day at most, for the free credits. Without a linked number, help
- * requests are all there is to delete.
+ * records stay for accounting; the payment providers' notices of them,
+ * which can hold contact details, are cut down to the payment details as
+ * part of deleting. The team's own record of what it changed on the
+ * account stays, and a scrambled marker of the number does for a day at
+ * most, for the free credits. Without a linked number, help requests are
+ * all there is to delete.
  */
-function WhatGoes({ linked, noticeDays = PAYMENT_NOTICE_DAYS }: { linked: boolean; noticeDays?: number | null }) {
+function WhatGoes({ linked }: { linked: boolean }) {
   if (!linked) return "This permanently deletes the help requests sent from this SAMKIEL ID.";
   return (
     <>
       This permanently deletes your chats, usage history, media download records, help requests, credits (bought ones
       too), the names Zox knows you by and the record of who invited you. Your number is then unlinked from this
       SAMKIEL ID, and messaging Zox again starts a new account. Purchase records are kept for accounting. The payment
-      provider&apos;s own notice of each payment, which can include your name, email address and phone number, stays
-      too
-      {noticeDays === null
-        ? "."
-        : `, until it is cut down to the payment details ${formatCount(noticeDays)} days after it is processed.`}{" "}
+      provider&apos;s own notice of each payment, which can include your name, email address and phone number, is cut
+      down to the payment details when you delete.
       Our record of any change we made to your account stays as well, under an internal ID. A scrambled marker of your
       number is kept for up to {GRANT_MARKER_HOURS} hours, so free credits don&apos;t restart, and then it disappears.
     </>
@@ -92,7 +85,6 @@ interface DeleteDataProps {
   /** True while a download is still gathering. Deleting waits for it, so the file is whole. */
   downloading: boolean;
   /** Days the backend keeps a payment provider's notice whole, null for always; undefined when it did not say. */
-  noticeDays?: number | null;
 }
 
 /**
@@ -115,7 +107,7 @@ interface DeleteDataProps {
  * lib/deleteAttempt.ts: after a failed request the account is read again,
  * and no longer linked means the deletion went through.
  */
-export function DeleteData({ number, downloading, noticeDays }: DeleteDataProps) {
+export function DeleteData({ number, downloading }: DeleteDataProps) {
   const { mutate } = useSWRConfig();
   const [confirming, setConfirming] = useState(false);
   const [typed, setTyped] = useState("");
@@ -255,7 +247,7 @@ export function DeleteData({ number, downloading, noticeDays }: DeleteDataProps)
   }
 
   return (
-    <ActionSection id={HEADING_ID} title="Delete your data" note={<WhatGoes linked={number !== null} noticeDays={noticeDays} />}>
+    <ActionSection id={HEADING_ID} title="Delete your data" note={<WhatGoes linked={number !== null} />}>
       {!confirming ? (
         <div className={actionRow}>
           <p className={actionWords}>
