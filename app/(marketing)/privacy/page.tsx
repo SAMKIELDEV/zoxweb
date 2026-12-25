@@ -23,22 +23,26 @@ const UPDATED = "2026-12-23";
 /**
  * The services that receive personal data, as found in the backend and
  * website code (their API calls, SDKs and settings) on the date above.
- * Add one here before the code starts sending it data.
+ * Add one here before the code starts sending it data. Which of them work for
+ * us and which are public services is said in the text above the list.
  */
 const PROCESSORS: { name: string; does: string; data: string }[] = [
-  { name: "Meta (WhatsApp Business Platform)", does: "Carries every message between you and Zox.", data: "Your WhatsApp number, messages, voice notes, files and images, and Zox's replies." },
-  { name: "Groq", does: "Runs the AI models that write replies, read images and transcribe voice notes.", data: "Your messages, recent conversation, text taken from PDFs and video transcripts, images and voice notes." },
+  { name: "Meta (WhatsApp Business Platform)", does: "Carries every message between you and Zox.", data: "Your WhatsApp number, messages, voice notes, files and images, and Zox's replies. Our team's own tools run on WhatsApp too, so an account or help request we look up passes through it." },
+  { name: "Groq", does: "Runs the AI models that write replies, read images and transcribe voice notes.", data: "Your messages, recent conversation, text taken from PDFs and video transcripts, images and voice notes. Also the name Zox calls you by and your account details (plan, credits, usage totals, last purchase, and whether a SAMKIEL ID is linked), so Zox can answer questions about them." },
   { name: "Tavily", does: "Web search.", data: "The search query Zox writes from your message." },
-  { name: "FreeAPI.pro", does: "Fetches media from social media links, makes images, and speaks voice replies.", data: "The links you ask Zox to download, your image descriptions, and the text of replies Zox speaks." },
-  { name: "Reference sources: OpenAlex, Crossref, Open Library, Wikipedia, Free Dictionary API, Datamuse, math.js, Frankfurter, World Bank and Nager.Date", does: "Quick lookups: papers, citations, books, encyclopedia summaries, word meanings, sums, exchange rates, country statistics and public holidays.", data: "The word, sum, title, topic, currency pair or country Zox looks up for you." },
+  { name: "FreeAPI.pro", does: "Fetches media from social media links, makes images, and speaks voice replies.", data: "The links you ask Zox to download, your image descriptions, and the text of replies Zox speaks, which can include your name." },
+  { name: "The social network a link comes from, such as Instagram, TikTok or Facebook", does: "Shows Zox the public post behind the link, and its photos and videos.", data: "The link you send." },
+  { name: "instagramfix.com, uuinstagram.com and eeinstagram.com", does: "Public Instagram viewers run by volunteers. They fetch a post when Instagram itself does not show it.", data: "The code of the Instagram post you ask Zox to download." },
+  { name: "Reference sources: OpenAlex, Crossref, Open Library, Wikipedia, Free Dictionary API, Datamuse, math.js, Frankfurter, World Bank and Nager.Date", does: "Quick lookups: papers, citations, books, encyclopedia summaries, word meanings, sums, exchange rates, country statistics and public holidays.", data: "The word, sum, title, author, DOI or ISBN, topic, currencies, country or date Zox looks up for you." },
   { name: "FxTwitter", does: "Fetches media from X (Twitter) links and searches public X posts.", data: "The X links you ask Zox to download, and the search terms Zox writes when you ask what people are saying on X." },
   { name: "YouTube", does: "Provides video transcripts for summaries.", data: "The video link you send." },
+  { name: "Supadata and Cloudflare", does: "Backups: Supadata may provide a video transcript when YouTube does not, and Cloudflare may make an image when FreeAPI.pro cannot.", data: "The video link you send, or your image description." },
   { name: "Paystack", does: "Takes payments in naira.", data: "Your email address, the amount, and the card or bank details you enter on Paystack's page." },
-  { name: "Bachs", does: "Takes payments in US dollars and gives the naira exchange rate.", data: "Your email address, the amount, and the card details you enter on Bachs's page." },
+  { name: "Bachs", does: "Takes payments in US dollars and gives the naira exchange rate.", data: "Your name and email address, the amount, and the card details you enter on Bachs's page." },
   { name: "Neon", does: "Hosts our database.", data: "Everything we keep, as listed in this policy." },
-  { name: "Render", does: "Hosts the Zox service that answers your messages.", data: "Everything Zox processes, while it processes it." },
+  { name: "Render", does: "Hosts the Zox service that answers your messages.", data: "Everything Zox processes, while it processes it. Messages and download requests stay in its queue for up to 7 days." },
   { name: "Vercel", does: "Hosts this website and the dashboard.", data: "Your visits to the website and dashboard, and the requests the dashboard makes for you with their answers, while they pass through. That includes your data file when you download it and what you write in a help request." },
-  { name: "Telegram", does: "Delivers alerts to our team: errors, completed purchases, and a notice when a help request arrives.", data: "Internal account, request and purchase IDs. For an error: a description of it, and the last four digits of a WhatsApp number when it involves one. For a completed purchase: its time, credits, amount, currency and payment provider. For a help request: its topic and whether a WhatsApp number is linked. Never message content or what you wrote in a help request." },
+  { name: "Telegram", does: "Delivers alerts to our team: errors, completed purchases, changes we make to an account, and a notice when a help request arrives.", data: "Internal account, request and purchase IDs. For an error: a description of it, and the last four digits of a WhatsApp number when it involves one. For a completed purchase: its time, credits, amount, currency and payment provider. For a change we make to an account: what changed and why. For a help request: its topic and whether a WhatsApp number is linked. Never message content or what you wrote in a help request." },
 ];
 
 const sections: LegalSection[] = [
@@ -69,7 +73,9 @@ const sections: LegalSection[] = [
         <h3>When you message Zox</h3>
         <ul>
           <li>
-            <strong>Your WhatsApp number</strong>, which identifies your account, and a preferred name if one is saved.
+            <strong>Your WhatsApp number</strong>, which identifies your account, your{" "}
+            <strong>WhatsApp profile name</strong>, and a preferred name if one is saved. Zox may call you by either
+            name, or by the name on your SAMKIEL ID once your number is linked.
           </li>
           <li>
             <strong>Your messages and Zox&rsquo;s replies</strong>, including captions, links, the transcripts of your
@@ -87,6 +93,10 @@ const sections: LegalSection[] = [
             <strong>Invites</strong>: who joined on whose invite link and when, and the bonus credits paid. The person
             who invited you can see only two things: when you joined, and when their bonus was paid, which is when
             your first purchase was confirmed. We never show them your name or number.
+          </li>
+          <li>
+            <strong>Changes our team makes to your account</strong>, such as credits added or a suspension: what
+            changed, when and why.
           </li>
         </ul>
         <h3>When you use the dashboard</h3>
@@ -147,8 +157,10 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          We share data only with the service providers that help us run Zox, and only what each one needs. They
-          process it on our behalf.
+          We share data only with the services below, and only what each one needs. Our service providers process it on
+          our behalf. FreeAPI.pro, the social networks, the Instagram viewers, FxTwitter, YouTube and the reference
+          sources are public services we do not control. They get only what is listed for them here, and Zox never adds
+          your WhatsApp number to it.
         </p>
         <ul>
           {PROCESSORS.map((processor) => (
@@ -171,8 +183,8 @@ const sections: LegalSection[] = [
       <p>
         Several of the providers above, including Meta, Groq and our hosting providers, process data outside Nigeria,
         mainly in the United States. We transfer data only on the grounds the Nigeria Data Protection Act 2023 allows,
-        such as where the transfer is needed to perform our contract with you, and with providers that commit to
-        protecting it.
+        such as where the transfer is needed to perform our contract with you. Our service providers commit to
+        protecting it. Zox never adds your WhatsApp number to what the public services listed above get.
       </p>
     ),
   },
@@ -186,7 +198,14 @@ const sections: LegalSection[] = [
           to follow the conversation.
         </li>
         <li>
+          <strong>Messages and download requests in our queue</strong>: up to 7 days after Zox has handled them. Deleting
+          your data clears yours straight away.
+        </li>
+        <li>
           <strong>Usage records</strong> (what each request cost, not what it said): 1 year.
+        </li>
+        <li>
+          <strong>Download records</strong> (which social media links you asked Zox to download): 90 days.
         </li>
         <li>
           <strong>Help requests</strong>: 1 year, then deleted automatically.
@@ -199,6 +218,10 @@ const sections: LegalSection[] = [
           Deleting your data removes the record of who invited you and takes you off the records of people you
           invited. If a bonus was already paid for your invite, the person who invited you keeps the dates and the
           amount, with nothing that points to you.
+        </li>
+        <li>
+          <strong>Changes our team makes to your account</strong>: kept as our record of what was done, under an
+          internal ID, also after you delete your data.
         </li>
         <li>
           <strong>Voice notes, PDFs and images</strong>: at most 6 hours, while Zox works on them.
@@ -246,9 +269,10 @@ const sections: LegalSection[] = [
           DELETE within 10 minutes. Either way, this deletes your chats, usage history, download records, help
           requests, credits (bought ones too), the names and username we hold, the record of who invited you and any
           SAMKIEL ID link. It happens straight away and cannot be undone. Payment records stay for the time the law
-          requires. The full notice the payment provider sent us for each payment, which can include your contact
-          details, stays too until it is cut down to the payment details after {PAYMENT_NOTICE_DAYS} days, as set out
-          under <a href="#how-long-we-keep-it">How long we keep it</a>. A scrambled marker of your number is kept for up
+          requires, and our record of any change we made to your account stays under an internal ID. The full notice
+          the payment provider sent us for each payment, which can include your contact details, stays too until it is
+          cut down to the payment details after {PAYMENT_NOTICE_DAYS} days, as set out under{" "}
+          <a href="#how-long-we-keep-it">How long we keep it</a>. A scrambled marker of your number is kept for up
           to {GRANT_MARKER_HOURS} hours after you delete, so free credits don&rsquo;t restart, and then it disappears. We cannot delete
           your data while a payment started in the last 24 hours has not finished.
         </p>

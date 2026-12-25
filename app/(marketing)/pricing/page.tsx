@@ -97,8 +97,8 @@ export default async function PricingPage() {
           ))}
         </ul>
         <p>
-          A chat reply costs more when Zox reads or writes a lot: a short exchange is usually 1 or 2 credits. A request that
-          fails is not charged. The <Link href="/guide">Guide</Link> shows what each one does, and the{" "}
+          A chat reply costs more when Zox reads or writes a lot. A request that fails is not charged. The{" "}
+          <Link href="/guide">Guide</Link> shows what each one does, and the{" "}
           <Link href="/refunds">Refund Policy</Link> covers payments that go wrong.
         </p>
       </Prose>

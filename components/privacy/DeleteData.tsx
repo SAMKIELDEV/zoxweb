@@ -29,9 +29,10 @@ const WRONG_WORD = `Type ${CONFIRM_WORD} in capitals to confirm.`;
  * is the backend's own number of days for that, sent with the account:
  * null means it never cuts them down, so the sentence stops at "stays
  * too". A backend that does not send it yet gets the default
- * (PAYMENT_NOTICE_DAYS in lib/privacy.ts). A scrambled marker of the
- * number stays for a day at most, for the free credits. Without a linked
- * number, help requests are all there is to delete.
+ * (PAYMENT_NOTICE_DAYS in lib/privacy.ts). The team's own record of what it
+ * changed on the account stays, and a scrambled marker of the number does
+ * for a day at most, for the free credits. Without a linked number, help
+ * requests are all there is to delete.
  */
 function WhatGoes({ linked, noticeDays = PAYMENT_NOTICE_DAYS }: { linked: boolean; noticeDays?: number | null }) {
   if (!linked) return "This permanently deletes the help requests sent from this SAMKIEL ID.";
@@ -45,8 +46,8 @@ function WhatGoes({ linked, noticeDays = PAYMENT_NOTICE_DAYS }: { linked: boolea
       {noticeDays === null
         ? "."
         : `, until it is cut down to the payment details ${formatCount(noticeDays)} days after it is processed.`}{" "}
-      A scrambled marker of your number is kept for up to {GRANT_MARKER_HOURS} hours, so free credits don&apos;t
-      restart, and then it disappears.
+      Our record of any change we made to your account stays as well, under an internal ID. A scrambled marker of your
+      number is kept for up to {GRANT_MARKER_HOURS} hours, so free credits don&apos;t restart, and then it disappears.
     </>
   );
 }
@@ -96,8 +97,9 @@ interface DeleteDataProps {
 
 /**
  * Deletes what Zox holds for the person, for good, once they type DELETE.
- * With a linked number that is everything but the purchase records and the
- * payment providers' notices of them, and the number ends up unlinked.
+ * With a linked number that is everything but the purchase records, the
+ * payment providers' notices of them and the team's record of what it
+ * changed on the account, and the number ends up unlinked.
  * Without one it is the help requests sent from this SAMKIEL ID. The
  * SAMKIEL ID itself is never touched.
  * States: ready; confirming (the question, the warning and a field that
